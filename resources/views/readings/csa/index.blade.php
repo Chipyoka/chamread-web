@@ -238,7 +238,8 @@
 
                         
                         <td>
-                            {{ $csa->readings->count() ?? 0}}
+                            {{-- readings_count is set by the controller from one cached GROUP BY; ->readings would load every reading. --}}
+                            {{ number_format($csa->readings_count ?? 0) }}
                         </td>
                         <!-- Status -->
 

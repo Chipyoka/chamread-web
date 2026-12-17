@@ -85,7 +85,7 @@
 
                                 <!-- Records -->
                                 <td>
-                                    {{ $billingCycle->readings->count() ?? '0' }}
+                                    {{ number_format($billingCycle->readings_count) }}
                                 </td>
 
 

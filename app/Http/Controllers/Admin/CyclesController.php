@@ -30,7 +30,8 @@ class CyclesController extends Controller
      */
     public function index()
     {
-        $billingCycles = BillingCycle::latest()->paginate(10);
+        // withCount counts in SQL; ->readings in the view would load every reading of every cycle shown.
+        $billingCycles = BillingCycle::latest()->withCount('readings')->paginate(10);
         return view('management.cycles.index', compact('billingCycles'));
     }
 
