@@ -289,7 +289,8 @@ class AccountsController extends Controller
                 'phone',
                 'zone_id',
                 'address',
-                'meter_number'
+                'meter_number',
+                'account_status',
             ]);
 
         /*

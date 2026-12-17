@@ -7,6 +7,7 @@ use App\Models\BillingCycle;
 use App\Models\CsaAssignment;
 use App\Models\CustomerAccount;
 use App\Models\Reading;
+use App\Models\Unmetered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -64,8 +65,9 @@ class AssignmentsController extends Controller
     /**
      * Build the stats block for a CSA's assignments in a billing cycle.
      *
-     * Every total is split into a metered and an unmetered part, and each
-     * pair always adds up to its total:
+     * Metered work is stored in the readings table and unmetered work in the
+     * unmetered table, so each side is counted from its own table and the
+     * totals are the sum of the two sides:
      *
      *   metered           + unmetered           = target
      *   metered_completed + unmetered_completed = completed
@@ -78,16 +80,23 @@ class AssignmentsController extends Controller
     {
         $target = (int) $assignments->sum('target');
 
-        // Base query for this CSA's readings in the cycle; cloned per count.
-        $readings = Reading::where('csa_id', $csaId)
-            ->where('billing_cycle_id', $billingCycleId);
-
-        $completed = (clone $readings)->count();
-        $pending = max($target - $completed, 0);
-
         [$metered, $unmetered] = $this->meterBreakdown($assignments, $target);
-        [$meteredCompleted, $unmeteredCompleted] = $this->completedBreakdown($readings, $completed);
-        [$meteredPending, $unmeteredPending] = $this->pendingBreakdown($metered, $meteredCompleted, $pending);
+
+        $meteredCompleted = Reading::where('csa_id', $csaId)
+            ->where('billing_cycle_id', $billingCycleId)
+            ->count();
+
+        $unmeteredCompleted = Unmetered::where('csa_id', $csaId)
+            ->where('billing_cycle_id', $billingCycleId)
+            ->count();
+
+        $completed = $meteredCompleted + $unmeteredCompleted;
+
+        // Each side is measured against its own share of the target, so extra
+        // work on one side never hides what is still outstanding on the other.
+        $meteredPending = max($metered - $meteredCompleted, 0);
+        $unmeteredPending = max($unmetered - $unmeteredCompleted, 0);
+        $pending = $meteredPending + $unmeteredPending;
 
         return [
             'target' => $target,
@@ -136,50 +145,6 @@ class AssignmentsController extends Controller
         $unmetered = $target - $metered;
 
         return [$metered, $unmetered];
-    }
-
-    /**
-     * Split the completed readings into metered and unmetered.
-     *
-     * A reading is metered when its customer account is METERED. Readings
-     * are matched to accounts through readings.account_id. Unmetered is the
-     * remainder, so the two always add up to the completed total.
-     *
-     * @param  \Illuminate\Database\Eloquent\Builder  $readings  Base query for the CSA's readings in the cycle.
-     * @return array{0: int, 1: int}  [metered_completed, unmetered_completed]
-     */
-    private function completedBreakdown($readings, int $completed): array
-    {
-        if ($completed <= 0) {
-            return [0, 0];
-        }
-
-        $meteredAccountIds = CustomerAccount::select('id')
-            ->where('account_status', self::STATUS_METERED);
-
-        $meteredCompleted = (clone $readings)
-            ->whereIn('account_id', $meteredAccountIds)
-            ->count();
-
-        $meteredCompleted = min($meteredCompleted, $completed);
-
-        return [$meteredCompleted, $completed - $meteredCompleted];
-    }
-
-    /**
-     * Split the pending (not read) total into metered and unmetered.
-     *
-     * Metered pending is the metered target minus the metered readings done,
-     * kept within 0 and the overall pending total. Unmetered pending is the
-     * remainder, so the two always add up to the pending total.
-     *
-     * @return array{0: int, 1: int}  [metered_pending, unmetered_pending]
-     */
-    private function pendingBreakdown(int $metered, int $meteredCompleted, int $pending): array
-    {
-        $meteredPending = min(max($metered - $meteredCompleted, 0), $pending);
-
-        return [$meteredPending, $pending - $meteredPending];
     }
 
     private function notFound(string $message): JsonResponse
