@@ -145,12 +145,12 @@
 
                             <!-- Account Number -->
                             <td class="font-medium">
-                                {{ $reading->account->account_number }}
+                                <x-account-link :account="$reading->account" />
                             </td>
 
                             <!-- meter reader (CSA) -->
                             <td class="font-medium">
-                                {{ $reading->csa->name ?? "-" }}
+                                <x-csa-link :csa="$reading->csa" />
                             </td>
 
                             <!-- current reading -->

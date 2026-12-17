@@ -222,7 +222,7 @@
                             <tbody>
                                 @foreach($team as $member)
                                     <tr>
-                                        <td class="font-medium">{{ $member->name }}</td>
+                                        <td class="font-medium"><x-csa-link :csa="$member" /></td>
                                         <td>
                                             <span class="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded uppercase">
                                                 {{ $member->pivot->role }}

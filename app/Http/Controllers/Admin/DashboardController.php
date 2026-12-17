@@ -777,10 +777,11 @@ class DashboardController extends Controller
         $query = trim($request->input('search'));
 
         if (!$query) {
+            // Collections, not arrays: the view calls ->count() on them.
             return view('search', [
-                'accounts' => [],
-                'readings' => [],
-                'people' => [],
+                'accounts' => collect(),
+                'readings' => collect(),
+                'people' => collect(),
                 'query' => $query
             ]);
         }
@@ -792,10 +793,13 @@ class DashboardController extends Controller
          * CUSTOMER ACCOUNTS
          * Adjust searchable fields as per schema (account_number, name, meter_no, etc.)
          */
+        // The OR conditions are grouped so a supervisor's district scope applies to all of them.
         $accounts = CustomerAccount::query()
-            ->where('account_number', 'like', "%{$query}%")
-            ->orWhere('customer_name', 'like', "%{$query}%")
-            ->orWhere('meter_number', 'like', "%{$query}%")
+            ->where(function ($q) use ($query) {
+                $q->where('account_number', 'like', "%{$query}%")
+                    ->orWhere('customer_name', 'like', "%{$query}%")
+                    ->orWhere('meter_number', 'like', "%{$query}%");
+            })
             ->when($zoneIds !== null, fn($q) => $q->whereIn('zone_id', $zoneIds))
             ->limit(10)
             ->get()

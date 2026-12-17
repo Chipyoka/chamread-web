@@ -135,7 +135,7 @@
                     <tbody>
                         @foreach($items as $item)
                             <tr class="text-xs text-gray-500">
-                                <td class="font-medium">{{ $item->account_number }}</td>
+                                <td class="font-medium"><x-account-link :number="$item->account_number" /></td>
                                 <td>@include('system.balance-sync._status', ['status' => $item->status])</td>
                                 <td class="text-right">{{ $item->balance !== null ? number_format((float) $item->balance, 2) : '-' }}</td>
                                 <td class="text-right">{{ $item->attempts }}</td>

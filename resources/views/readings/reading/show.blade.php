@@ -153,7 +153,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="px-2 py-1.5 bg-gray-50 rounded-sm">
                     <h2 class="text-gray-500 mb-1 text-xs uppercase font-normal">Account #</h2>
-                    <p class="text-gray-500 font-semibold">{{ $reading->account->account_number ?? 'N/A' }}</p>
+                    <p class="text-gray-500 font-semibold"><x-account-link :account="$reading->account" fallback="N/A" /></p>
                 </div>
 
                 <div class="px-2 py-1.5 bg-gray-50 rounded-sm">

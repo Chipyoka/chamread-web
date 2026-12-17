@@ -5,7 +5,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-semibold text-gray-500">Assign Zones to CSA</h1>
-                <p class="text-sm text-gray-500">Manage assignments for {{ $csa->name }} ({{ $csa->username }})</p>
+                <p class="text-sm text-gray-500">Manage assignments for <x-csa-link :csa="$csa" /> ({{ $csa->username }})</p>
             </div>
 
             <a href="{{ route('readings.csas.show', $csa) }}"

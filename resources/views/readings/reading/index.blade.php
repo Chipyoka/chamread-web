@@ -167,7 +167,7 @@
 
                                     <!-- Account Number -->
                                     <td class="font-medium whitespace-nowrap">
-                                        {{ $reading->account->account_number }}
+                                        <x-account-link :account="$reading->account" />
                                          @if($reading->flags->isNotEmpty())
                                           <div title="Flagged" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse inline-block ml-1"></div>
                                         @endif
@@ -180,7 +180,7 @@
 
                                     <!-- Zone -->
                                     <td class="whitespace-nowrap">
-                                         {{ $reading->csa->name ?? "-" }}
+                                         <x-csa-link :csa="$reading->csa" />
                                     </td>
 
                                     <!-- Previous reading -->

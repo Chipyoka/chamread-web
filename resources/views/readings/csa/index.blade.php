@@ -220,7 +220,7 @@
 
                         <td class="font-medium">
 
-                            {{ $csa->name }}
+                            <x-csa-link :csa="$csa" />
 
                         </td>
 

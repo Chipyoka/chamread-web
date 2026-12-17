@@ -134,6 +134,8 @@ use Illuminate\Support\Facades\Route;
             Route::get('/create', [AccountsController::class, 'create'])->name('create');
             Route::post('/', [AccountsController::class, 'store'])->name('store');
 
+            // Before /{account}: links that only know the account number (field issues, balance sync items).
+            Route::get('/number/{accountNumber}', [AccountsController::class, 'showByNumber'])->name('by-number');
             Route::get('/{account}', [AccountsController::class, 'show'])->name('show');
             Route::get('/{account}/edit', [AccountsController::class, 'edit'])->name('edit');
             Route::put('/{account}', [AccountsController::class, 'update'])->name('update');

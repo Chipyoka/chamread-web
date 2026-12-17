@@ -119,6 +119,7 @@
                         <tbody>
 
                             @foreach($users as $user)
+                                @php($userDistrict = $user->district)
                                 <tr>
                                     <!-- User Info -->
                                     <td>
@@ -133,7 +134,7 @@
                                                 @endif
                                             </div>
                                             <div class="ml-4">
-                                                <p class="text-sm font-medium text-gray-900">{{ $user->name }}</p>
+                                                <p class="text-sm font-medium text-gray-900"><x-csa-link :csa="$user" /></p>
                                                 <p class="text-xxs text-gray-500">Joined {{ $user->created_at->format('M d, Y') }}</p>
                                             </div>
                                         </div>
@@ -201,7 +202,7 @@
                                                     'email_verified_at' => $user->email_verified_at ? $user->email_verified_at->format('M d, Y h:i A') : null,
                                                     'last_login_at' => $user->last_login_at ? $user->last_login_at->format('M d, Y h:i A') : null,
                                                     'device_name' => $user->device ? $user->device->name : null,
-                                                    'district' => $user->district ? $user->district->name : null,
+                                                    'district' => $userDistrict?->name,
                                                 ])))"
                                                 class="btn-action btn-action-view">
                                                 <i data-lucide="eye" class="w-3.5 h-3.5 mr-1"></i>
@@ -214,6 +215,8 @@
                                                     x-on:click="$dispatch('open-modal', 'edit-user'); selectUserForEdit(@js(array_merge($user->toArray(), [
                                                         'created_at' => $user->created_at->format('Y-m-d H:i:s'),
                                                         'updated_at' => $user->updated_at->format('Y-m-d H:i:s'),
+                                                        'district_id' => $userDistrict?->id,
+                                                        'district_position' => $userDistrict?->pivot->role,
                                                     ])))"
                                                     class="btn-action btn-action-edit">
                                                     <i data-lucide="edit" class="w-3.5 h-3.5 mr-1"></i>
@@ -422,12 +425,9 @@
                                         class="mt-1 block w-full rounded-sm border-gray-200 systems.users focus:border-primary focus:ring-primary sm:text-sm @error('district_id') border-red-500 @enderror"
                                     >
                                         <option value="">Select Position</option>
-                                        <option value="dm">DM</option>
-                                        <option value="cso">CSO</option>
-                                        <option value="cra">CRA</option>
-                                        <option value="wqo">WQO</option>
-                                        <option value="wos">WOS</option>
-                                        <option value="ds">DS</option>
+                                        @foreach(\App\Http\Controllers\Admin\UsersController::DISTRICT_POSITIONS as $position)
+                                            <option value="{{ $position }}" @selected(old('district_position') === $position)>{{ strtoupper($position) }}</option>
+                                        @endforeach
             
                                     </select>
                                     @error('district_id')
@@ -761,6 +761,45 @@
                         </select>
                     </div>
 
+                    <!-- District & position: clearing the district removes the user's district assignment -->
+                    <div class="border-t border-gray-100 pt-3">
+                        <p class="text-xxs mb-3 text-gray-500">District assignment is optional. Choosing another district ends the current one.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="edit_district_id" class="block text-sm font-medium text-gray-700">District</label>
+                                <select
+                                    name="district_id"
+                                    id="edit_district_id"
+                                    x-model="editDistrictId"
+                                    x-on:change="if (!editDistrictId) editDistrictPosition = ''"
+                                    class="filter-input w-full mt-1 text-sm"
+                                >
+                                    <option value="">No District Assigned</option>
+                                    @foreach($districts as $district)
+                                        <option value="{{ $district->id }}">{{ $district->short_code }} - {{ $district->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="edit_district_position" class="block text-sm font-medium text-gray-700">Position</label>
+                                <select
+                                    name="district_position"
+                                    id="edit_district_position"
+                                    x-model="editDistrictPosition"
+                                    :disabled="!editDistrictId"
+                                    :required="!!editDistrictId"
+                                    class="filter-input w-full mt-1 text-sm disabled:opacity-50"
+                                >
+                                    <option value="">Select Position</option>
+                                    @foreach(\App\Http\Controllers\Admin\UsersController::DISTRICT_POSITIONS as $position)
+                                        <option value="{{ $position }}">{{ strtoupper($position) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Submit -->
                     <div class="pt-2 flex justify-end space-x-3">
                         <button type="button" 
@@ -801,6 +840,8 @@
                     editRole: 'CSA',
                     editStatus: 'ACTIVE',
                     editDeviceId: '',
+                    editDistrictId: '',
+                    editDistrictPosition: '',
                     editPassword: '',
                     editPasswordConfirmation: '',
 
@@ -833,6 +874,8 @@
                         this.editRole = user.role || 'CSA';
                         this.editStatus = user.status || 'ACTIVE';
                         this.editDeviceId = user.device_id || '';
+                        this.editDistrictId = user.district_id ? String(user.district_id) : '';
+                        this.editDistrictPosition = user.district_position || '';
                         this.editPassword = '';
                         this.editPasswordConfirmation = '';
                     },

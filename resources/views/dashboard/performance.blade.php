@@ -318,13 +318,13 @@
                                         @foreach($data['recentUploads'] as $upload)
                                             <tr>
                                                 <td class="font-medium">
-                                                    {{ $upload['account_number'] ?? '-' }}
+                                                    <x-account-link :number="$upload['account_number'] ?? null" />
                                                 </td>
                                                 <td>
                                                     @if($view === 'district')
                                                         {{ $upload['district'] ?? 'Unknown' }}
                                                     @else
-                                                        {{ $upload['csa_name'] ?? 'Unknown' }}
+                                                        <x-csa-link :id="$upload['csa_id'] ?? null" :name="$upload['csa_name'] ?? null" fallback="Unknown" />
                                                     @endif
                                                 </td>
                                                 <td>

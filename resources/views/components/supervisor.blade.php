@@ -127,11 +127,11 @@
                     <tbody>
                         @foreach($accountPendingList as $account)
                             <tr>
-                                <td class="font-medium">{{ $account->account_number ?? "-" }}</td>
+                                <td class="font-medium"><x-account-link :account="$account" /></td>
                                 <td class="font-medium">{{ $account->customer_name ?? "-" }}</td>
                                 <td class="font-medium">{{ $account->address ?? "-" }}</td>
                                 <td>{{ $account->zone->name ?? "-" }}</td>
-                                <td>{{ $account->assignedCsa?->name ?? '-' }}</td>
+                                <td><x-csa-link :csa="$account->assignedCsa" /></td>
                                 <td class="text-right space-x-2 flex items-center justify-end">
                                     <x-micro-button variant="view" href="{{ route('readings.accounts.show', $account) }}" icon="eye">
                                         View
@@ -172,11 +172,11 @@
                             <tr>
 
                                 <td class="font-medium">
-                                    {{ $reading->account->account_number ?? '-' }}
+                                    <x-account-link :account="$reading->account" />
                                 </td>
 
                                 <td class="font-medium">
-                                    {{ $reading->csa->name ?? "-" }}
+                                    <x-csa-link :csa="$reading->csa" />
                                 </td>
 
                                 <td class="font-medium">
@@ -203,6 +203,8 @@
                                         $viewPayload = [
                                             'account_number'  => $reading->account->account_number ?? '-',
                                             'csa_name'        => $reading->csa->name ?? '-',
+                                            'account_url'     => $reading->account ? route('readings.accounts.show', $reading->account) : null,
+                                            'csa_url'         => $reading->csa?->role === 'CSA' ? route('readings.csas.show', $reading->csa) : null,
                                             'previous_reading'=> $reading->previous_reading,
                                             'current_reading' => $reading->current_reading,
                                             'consumption'     => $reading->consumption,
@@ -236,6 +238,7 @@
                                             'id' => $reading->id,
                                             'account_id' => $reading->account_id,
                                             'account_number' => $reading->account->account_number ?? null,
+                                            'account_url' => $reading->account ? route('readings.accounts.show', $reading->account) : null,
                                         ];
                                     @endphp
                                     @if(!$reading->pendingReread)
@@ -300,7 +303,7 @@
 
     <!-- View reading modal: photo + essential info, no navigation -->
     <x-modal name="view-reading" size="lg">
-        <x-slot:title>Reading — <span x-text="selectedView?.account_number"></span></x-slot:title>
+        <x-slot:title>Reading — <a class="link" :href="selectedView?.account_url" x-text="selectedView?.account_number"></a></x-slot:title>
         <div class="p-6" x-show="selectedView">
 
             <div class="grid grid-cols-2 gap-4">
@@ -322,7 +325,7 @@
                     <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
                         <div>
                             <dt class="text-gray-400 uppercase text-xxs">CSA</dt>
-                            <dd class="text-gray-700 font-medium" x-text="selectedView?.csa_name"></dd>
+                            <dd class="text-gray-700 font-medium"><a class="link" :href="selectedView?.csa_url" x-show="selectedView?.csa_url" x-text="selectedView?.csa_name"></a><span x-show="!selectedView?.csa_url" x-text="selectedView?.csa_name"></span></dd>
                         </div>
                         <div>
                             <dt class="text-gray-400 uppercase text-xxs">Status</dt>
@@ -390,7 +393,7 @@
 
                 <div class="my-4 border-t pt-2 border-gray-100 text-gray-500 flex items-center">
                     <i data-lucide="info" class="mr-2 w-3 h-3"></i>
-                    <p class="text-xxs ">Select reason for re-reading account <span class="text-sm ml-2 font-semibold" x-text="selectedReading.account_number"></span></p>
+                    <p class="text-xxs ">Select reason for re-reading account <a class="link text-sm ml-2 font-semibold" :href="selectedReading.account_url" target="_blank" x-text="selectedReading.account_number"></a></p>
                 </div>
 
                 {{-- Reason --}}

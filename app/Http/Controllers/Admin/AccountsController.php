@@ -207,6 +207,22 @@ class AccountsController extends Controller
     }
 
     /**
+     * Open an account's page from its account number, for screens that store
+     * only the number (field issues, balance sync items). Unknown numbers go
+     * back with a warning instead of a 404.
+     */
+    public function showByNumber(string $accountNumber)
+    {
+        $account = CustomerAccount::where('account_number', $accountNumber)->first();
+
+        if (! $account) {
+            return back()->with('warning', "Account {$accountNumber} is not in the customer accounts.");
+        }
+
+        return redirect()->route('readings.accounts.show', $account);
+    }
+
+    /**
      * Show account details:
      * - We show all account details (all column)
      * - We show consuption trend chart for last 6 readings (reading.previous_reading - reading.current_reading)

@@ -165,7 +165,7 @@
 
                                     <!-- Account Number -->
                                     <td class="font-medium whitespace-nowrap">
-                                        {{ $reading->account->account_number }}
+                                        <x-account-link :account="$reading->account" />
                                         
                                     </td>
 
@@ -176,7 +176,7 @@
 
                                     <!-- Zone -->
                                     <td class="whitespace-nowrap">
-                                         {{ $reading->csa->name ?? "-" }}
+                                         <x-csa-link :csa="$reading->csa" />
                                     </td>
 
                                     <!-- Previous reading -->

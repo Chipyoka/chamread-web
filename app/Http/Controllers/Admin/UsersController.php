@@ -17,6 +17,9 @@ use Illuminate\Validation\ValidationException;
 
 class UsersController extends Controller
 {
+    /** Positions a user can hold in a district (district_user.role). */
+    public const DISTRICT_POSITIONS = ['dm', 'cso', 'cra', 'wqo', 'wos', 'ds', 'other'];
+
     /**
      * Display a listing of users.
      */
@@ -66,7 +69,7 @@ class UsersController extends Controller
             'status'             => ['required', 'string', Rule::in(['ACTIVE','SUSPENDED','INACTIVE'])],
             'password'           => ['required', 'confirmed', Rules\Password::defaults()],
             'district_id'        => ['nullable', 'exists:districts,id'],
-            'district_position'  => ['nullable', 'string', Rule::in(['dm','cso','cra','wqo','wos','ds','other'])],
+            'district_position'  => ['nullable', 'string', Rule::in(self::DISTRICT_POSITIONS)],
         ]);
 
         // If a district is provided, a position must accompany it.
@@ -131,6 +134,10 @@ class UsersController extends Controller
             'status' => ['required', 'string', Rule::in(['ACTIVE','SUSPENDED','INACTIVE'])],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
             'device_id' => ['nullable', 'exists:devices,id'],
+            'district_id' => ['nullable', 'exists:districts,id'],
+            'district_position' => ['nullable', 'required_with:district_id', 'string', Rule::in(self::DISTRICT_POSITIONS)],
+        ], [
+            'district_position.required_with' => 'Choose a position for the district.',
         ]);
 
         $updateData = [
@@ -148,7 +155,10 @@ class UsersController extends Controller
             $updateData['password'] = Hash::make($request->password);
         }
 
-        $user->update($updateData);
+        DB::transaction(function () use ($user, $updateData, $request) {
+            $user->update($updateData);
+            $this->syncDistrict($user, $request->input('district_id'), $request->input('district_position'));
+        });
 
         return redirect()
             ->back()
@@ -208,4 +218,47 @@ class UsersController extends Controller
             ->back()
             ->with('success', "User {$userName} has been deleted.");
     }
+
+    /**
+     * Make $districtId (with $position) the user's only active district, or
+     * remove the active district when $districtId is empty.
+     *
+     * A replaced assignment is revoked (status inactive, revoked_at set), not
+     * deleted, so the history stays. district_user is unique per district and
+     * user, so returning to an earlier district reactivates its row.
+     *
+     * @param  int|string|null  $districtId  districts.id, or null/'' for none.
+     * @param  string|null  $position  One of DISTRICT_POSITIONS; required with a district.
+     */
+    private function syncDistrict(User $user, int|string|null $districtId, ?string $position): void
+    {
+        $districtId = filled($districtId) ? (int) $districtId : null;
+        $current = $user->activeDistrictAssignment();
+
+        if ($current && $current->id === $districtId) {
+            if ($current->pivot->role !== $position) {
+                $user->districts()->updateExistingPivot($districtId, ['role' => $position]);
+            }
+
+            return;
+        }
+
+        if ($current) {
+            $user->districts()->updateExistingPivot($current->id, ['status' => 'inactive', 'revoked_at' => now()]);
+        }
+
+        if ($districtId === null) {
+            return;
+        }
+
+        $assignment = ['role' => $position, 'status' => 'active', 'assigned_at' => now(), 'revoked_at' => null];
+
+        if ($user->districts()->whereKey($districtId)->exists()) {
+            $user->districts()->updateExistingPivot($districtId, $assignment);
+        } else {
+            $user->districts()->attach($districtId, $assignment);
+        }
+    }
 }
+
+// TODO: None

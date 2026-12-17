@@ -171,7 +171,7 @@
 
                                     <!-- Account Number -->
                                     <td class="font-medium">
-                                        {{ $account->account_number }}
+                                        <x-account-link :account="$account" />
                                         @if($account->flags->isNotEmpty())
                                           <div title="flagged" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse inline-block ml-1"></div>
                                         @endif

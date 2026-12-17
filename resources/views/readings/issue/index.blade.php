@@ -166,7 +166,7 @@
 
                                     <!-- Account Number -->
                                     <td class="font-medium whitespace-nowrap">
-                                        {{ $issue->account_number ?? '-' }}
+                                        <x-account-link :number="$issue->account_number" />
                                     </td>
 
                                     <!-- Zone -->
@@ -275,7 +275,7 @@
                         <div class="pb-6 border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <h3 class="text-xl font-semibold text-gray-900" x-text="'Account #' + viewIssue.account_number"></h3>
+                                    <h3 class="text-xl font-semibold text-gray-900">Account #<a class="link" :href="@js(route('readings.accounts.by-number', ['accountNumber' => '__NUMBER__'])).replace('__NUMBER__', encodeURIComponent(viewIssue.account_number))" x-text="viewIssue.account_number"></a></h3>
                                     <div class="flex items-center space-x-2 mt-1">
                                         <span class="text-xs text-gray-500" x-text="viewIssue.account_name || 'No account name'"></span>
                                         <span class="text-gray-300">|</span>

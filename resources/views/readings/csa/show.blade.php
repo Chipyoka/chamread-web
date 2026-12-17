@@ -174,7 +174,7 @@
                     <x-searchable-select
                         id="zone_search"
                         name="zone_id"
-                        :options="$zones->map(fn ($zone) => ['id' => $zone->id, 'label' => "{$zone->name} - ({$zone->customer_accounts_count} accounts)"])"
+                        :options="$zones->map(fn ($zone) => ['id' => $zone->id, 'label' => $zone->name . ' - (' . $zone->customer_accounts_count . ' accounts)'])"
                         :selected="old('zone_id')"
                         placeholder="Type to search zones..."
                         required

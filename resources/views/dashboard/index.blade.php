@@ -320,7 +320,7 @@
 
                                         <!-- Account Number -->
                                         <td class="font-medium">
-                                            {{ $account->account_number ?? "-" }}
+                                            <x-account-link :account="$account" />
                                         </td>
 
                                         <!-- zone -->
@@ -331,7 +331,7 @@
 
                                         <!-- Reading time -->
                                         <td>
-                                            {{$account->assignedCsa?->name ?? '-' }}
+                                            <x-csa-link :csa="$account->assignedCsa" />
                                         </td>
 
                                           <!-- Reason Code (flag) -->
@@ -403,7 +403,7 @@
 
                                         <!-- Account Number -->
                                         <td class="font-medium">
-                                            {{ $reading->account->account_number ?? "-" }}
+                                            <x-account-link :account="$reading->account" />
                                         </td>
 
                                         <!-- Reading time -->
@@ -413,7 +413,7 @@
 
                                         <!-- Meter Reader (CSA) -->
                                         <td>
-                                            {{$reading->csa?->name ?? '-' }}
+                                            <x-csa-link :csa="$reading->csa" />
                                         </td>
 
                                         <!-- Reason Code (flag) -->

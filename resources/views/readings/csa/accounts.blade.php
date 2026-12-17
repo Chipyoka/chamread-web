@@ -4,7 +4,7 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-medium text-gray-500">Assigned accounts: <span class="text-secondary">{{ $csa->name ?? 'CSA'}} </span></h1>
+                <h1 class="text-2xl font-medium text-gray-500">Assigned accounts: <x-csa-link :csa="$csa" class="text-secondary" /></h1>
                 <p class="text-sm text-gray-500">{{ $csa->activeAssignment->zone->name ?? "" }} accounts assigned in the current billing cycle</p>
             </div>
 
@@ -128,7 +128,7 @@
 
                                   <!-- Account Number -->
                                 <td class="font-medium">
-                                    {{ $account->account_number }}
+                                    <x-account-link :account="$account" />
                                 </td>
 
                                 <!-- Meter Number -->

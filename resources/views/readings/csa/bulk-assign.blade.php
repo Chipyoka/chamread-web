@@ -124,7 +124,7 @@
                         <template x-for="row in rows" :key="row.id">
                             <tr>
                                 <td>
-                                    <p class="font-medium" x-text="row.name"></p>
+                                    <a class="link block" :href="profileUrl.replace('__ID__', row.id)" target="_blank" x-text="row.name"></a>
                                     <p class="text-gray-400" x-text="row.username"></p>
                                 </td>
                                 <td x-text="row.previous_zone"></td>
@@ -202,7 +202,7 @@
                         @foreach($manual as $csa)
                             <tr>
                                 <td>
-                                    <p class="font-medium">{{ $csa['name'] }}</p>
+                                    <x-csa-link :id="$csa['id']" :name="$csa['name']" class="block" target="_blank" />
                                     <p class="text-gray-400">{{ $csa['username'] }}</p>
                                 </td>
                                 <td>{{ $csa['reason'] }}</td>
@@ -215,7 +215,7 @@
                         <template x-for="row in removed" :key="row.id">
                             <tr>
                                 <td>
-                                    <p class="font-medium" x-text="row.name"></p>
+                                    <a class="link block" :href="profileUrl.replace('__ID__', row.id)" target="_blank" x-text="row.name"></a>
                                     <p class="text-gray-400" x-text="row.username"></p>
                                 </td>
                                 <td>Removed from bulk assignment</td>
@@ -250,7 +250,7 @@
                             @foreach($alreadyAssigned as $csa)
                                 <tr>
                                     <td>
-                                        <p class="font-medium">{{ $csa['name'] }}</p>
+                                        <x-csa-link :id="$csa['id']" :name="$csa['name']" class="block" target="_blank" />
                                         <p class="text-gray-400">{{ $csa['username'] }}</p>
                                     </td>
                                     <td>{{ $csa['zones'] }}</td>

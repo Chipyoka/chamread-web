@@ -4,7 +4,7 @@
         <!-- Header -->
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-semibold text-gray-500"> Readings for <span class="text-secondary">{{ $csa->name ?? "CSA" }}</span></h1>
+                <h1 class="text-2xl font-semibold text-gray-500"> Readings for <x-csa-link :csa="$csa" class="text-secondary" /></h1>
                 <p class="text-sm text-gray-500">Scroll to the bottom to view total readings</p>
             </div>
 
@@ -74,7 +74,7 @@
                     <tbody>
                         @foreach($readings as $reading)
                             <tr>
-                                <td>{{ $reading->account?->account_number ?? '-' }}</td>
+                                <td><x-account-link :account="$reading->account" /></td>
                                 <td>{{ $reading->account?->customer_name ?? '-' }}</td>
                                 <td>{{ $reading->account?->meter_number ?? '-' }}</td>
                                 <td>{{ $reading->previous_reading ?? '-' }}</td>
