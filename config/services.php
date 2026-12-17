@@ -36,8 +36,29 @@ return [
     ],
     
     'balance_api' => [
-    'url' => env('BALANCE_API_URL'),
-    'timeout' => env('BALANCE_API_TIMEOUT', 8),
-],
+        'url' => env('BALANCE_API_URL'),
+        'timeout' => env('BALANCE_API_TIMEOUT', 180),
+
+        // Requests per minute across all workers. The API also serves USSD
+        // customers, so keep headroom. 30/min covers about 21,600 accounts in
+        // a 12-hour run.
+        'rate_per_minute' => (int) env('BALANCE_API_RATE_PER_MINUTE', 30),
+
+        // Hours between automatic overnight runs (balance:auto-schedule). Any
+        // run, manual or automatic, restarts the interval. 0 turns it off.
+        'auto_interval_hours' => (int) env('BALANCE_SYNC_INTERVAL_HOURS', 48),
+
+        // PEM file with the CA certificate(s) that signed the API's TLS certificate.
+        // Needed when the API uses an internal or self-signed CA ("cURL error 60").
+        'ca_bundle' => env('BALANCE_API_CA_BUNDLE'),
+
+        // Also trust the operating system's certificate store (Windows store on
+        // Windows). Use when the internal CA is already installed there.
+        'use_system_ca' => env('BALANCE_API_USE_SYSTEM_CA', false),
+
+        // Leave true. false turns off certificate checks entirely and exposes the
+        // traffic to interception; use only temporarily, never in production.
+        'verify_ssl' => env('BALANCE_API_VERIFY_SSL', true),
+    ],
 
 ];

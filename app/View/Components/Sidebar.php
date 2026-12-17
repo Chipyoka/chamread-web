@@ -68,6 +68,7 @@ class Sidebar extends Component
                     ['name' => 'MRC',     'route' => 'systems.mrc.index',     'pattern' => 'systems.mrc.*',     'icon' => 'sliders-horizontal',    'roles' => ['ADMIN', 'IT']],
                     ['name' => 'Devices',     'route' => 'systems.devices.index',     'pattern' => 'systems.devices.*',     'icon' => 'smartphone',    'roles' => ['ADMIN', 'IT']],
                     ['name' => 'Flags',     'route' => 'systems.flags.index',     'pattern' => 'systems.flags.*',     'icon' => 'flag',    'roles' => ['ADMIN', 'IT']],
+                    ['name' => 'Balance Sync', 'route' => 'systems.balance-sync.index', 'pattern' => 'systems.balance-sync.*', 'icon' => 'wallet', 'roles' => ['ADMIN', 'IT']],
                     ['name' => 'Utility', 'route' => 'systems.utility.index', 'pattern' => 'systems.utility.*', 'icon' => 'settings',    'roles' => ['ADMIN', 'IT']],
                     ['name' => 'Support', 'route' => 'systems.support.index', 'pattern' => 'systems.support.*', 'icon' => 'headset',    'roles' => ['ADMIN', 'IT']],
                 ],

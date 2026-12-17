@@ -69,6 +69,25 @@ class AccountsController extends Controller
      * Whether a given CustomerAccount falls inside the current user's scope.
      * Always true when unrestricted (null scope).
      */
+    /**
+     * The CSA currently assigned to the account's zone, or null when the zone
+     * has no active assignment (for example a zone not yet assigned this cycle).
+     *
+     * Uses the active assignment in the most recent billing cycle, so a CSA
+     * from an earlier cycle is not shown.
+     */
+    private function assignedCsa(CustomerAccount $account): ?User
+    {
+        return CsaAssignment::with('csa')
+            ->where('zone_id', $account->zone_id)
+            ->where('status', 'active')
+            ->whereHas('csa', fn ($q) => $q->where('role', 'CSA'))
+            ->orderByDesc('billing_cycle_id')
+            ->orderByDesc('id')
+            ->first()
+            ?->csa;
+    }
+
     private function isAccountInScope(CustomerAccount $account, ?array $zoneIds): bool
     {
         if ($zoneIds === null) {
@@ -203,13 +222,7 @@ class AccountsController extends Controller
 
         $readings = $account->readings()->latest()->take(6)->get();
 
-        $assignment = CsaAssignment::where('zone_id', $account->zone_id)->first();
-
-        $csaId = $assignment->csa_id;
-
-        $assignedCsa = User::where('id', $csaId)
-            ->where('role', 'CSA')
-            ->first();
+        $assignedCsa = $this->assignedCsa($account);
 
         // Prepare data for consumption trend chart
         $chartData = $readings->reverse()->map(function ($reading) {
@@ -235,13 +248,7 @@ class AccountsController extends Controller
 
         $readings = $account->readings()->latest()->take(6)->get();
 
-        $assignment = CsaAssignment::where('zone_id', $account->zone_id)->first();
-
-        $csaId = $assignment->csa_id;
-
-        $assignedCsa = User::where('id', $csaId)
-            ->where('role', 'CSA')
-            ->first();
+        $assignedCsa = $this->assignedCsa($account);
 
         $chartData = $readings->reverse()->map(function ($reading) {
             return [

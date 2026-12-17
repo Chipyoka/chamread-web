@@ -37,6 +37,9 @@ class CustomerAccount extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        // Fixed formats so API clients get the same shape on every database driver.
+        'balance' => 'decimal:2',
+        'checked_at' => 'date:Y-m-d',
     ];
 
     /**

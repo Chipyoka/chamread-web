@@ -48,9 +48,11 @@
                     {{ $account->account_status === 'metered' ? "Metered Account" : "Unmetered Account" }}
                 </h2>
                 <h2 class="text-lg font-medium text-gray-500">Assigned to <span class="text-secondary">
-                    <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="hover:underline">
-                        {{ $assignedCsa ? $assignedCsa->name : 'N/A' }}
-                    </a>
+                    @if($assignedCsa)
+                        <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="hover:underline">{{ $assignedCsa->name }}</a>
+                    @else
+                        <span class="text-gray-400">no CSA yet</span>
+                    @endif
                 </span></h2>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -96,7 +98,26 @@
                     </p>
                 </div>
 
-             
+                {{-- Set by the nightly balance sync. Until an account is checked its balance column holds the migration default (0.00), so show "-" instead. --}}
+                <div class="px-2 py-1.5 bg-gray-50 rounded-sm">
+                    <h2 class="text-gray-500 mb-1 text-xs uppercase font-normal">Balance</h2>
+                    <p class="text-gray-500 font-semibold">
+                        {{ $account->checked_at && $account->balance !== null ? number_format((float) $account->balance, 2) : '-' }}
+                    </p>
+                </div>
+
+                <div class="px-2 py-1.5 bg-gray-50 rounded-sm">
+                    <h2 class="text-gray-500 mb-1 text-xs uppercase font-normal">Balance Checked</h2>
+                    {{-- checked_at is a date without a time, so "today" reads better than "9 hours ago". --}}
+                    <p class="text-gray-500 font-semibold">
+                        @if($account->checked_at)
+                            {{ $account->checked_at->format('d M, Y') }}
+                            <span class="font-normal text-gray-400">({{ $account->checked_at->isToday() ? 'today' : $account->checked_at->diffForHumans() }})</span>
+                        @else
+                            Never
+                        @endif
+                    </p>
+                </div>
             </div>
         </div>
 

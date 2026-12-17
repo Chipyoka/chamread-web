@@ -13,6 +13,13 @@ Schedule::command('gps:process-exceptions')
     ->twiceDaily(0, 12)
     ->withoutOverlapping();
 
-// Balance sync runs are scheduled to start at 18:00 and end at 06:00, so we dispatch the run every minute to catch any that are ready to start, and close the run at 06:00.
+// Balance sync: every minute, start a run whose start time has arrived, resume a paused run once
+// the API answers again, and close a run whose end time has passed (06:00 for the overnight window,
+// 12 hours after a "Check now").
 Schedule::command('balance:dispatch-run')->everyMinute()->withoutOverlapping();
-Schedule::command('balance:close-run')->dailyAt('06:00')->withoutOverlapping();
+Schedule::command('balance:resume-paused')->everyMinute()->withoutOverlapping();
+Schedule::command('balance:close-run')->everyMinute()->withoutOverlapping();
+
+// Book the 18:00-06:00 balance sync window when the last run is ~48 hours old
+// (BALANCE_SYNC_INTERVAL_HOURS; 0 turns it off). Runs before 18:00 so it books the same evening.
+Schedule::command('balance:auto-schedule')->dailyAt('17:00')->withoutOverlapping();

@@ -49,8 +49,9 @@ class AppServiceProvider extends ServiceProvider
         Flag::observe(FlagObserver::class);
         FlagRule::observe(FlagObserver::class);
 
+        // Shared by every queue worker; queue:work must be restarted to pick up a change.
         RateLimiter::for('balance-api', function () {
-            return Limit::perMinute(50);
+            return Limit::perMinute(max(1, (int) config('services.balance_api.rate_per_minute')));
         });
     }
 }

@@ -291,6 +291,9 @@ class AccountsController extends Controller
                 'address',
                 'meter_number',
                 'account_status',
+                // From the nightly balance sync; checked_at is null if never checked.
+                'balance',
+                'checked_at',
             ]);
 
         /*

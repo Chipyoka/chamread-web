@@ -18,6 +18,7 @@ class DispatchBalanceRun extends Command
     {
         $run = BalanceSyncRun::where('status', 'pending')
             ->where('scheduled_start', '<=', now())
+            ->where('scheduled_end', '>', now())
             ->first();
 
         if (!$run) {
@@ -44,8 +45,8 @@ class DispatchBalanceRun extends Command
             DB::table('balance_sync_items')->insert($itemRows);
 
             foreach ($accounts as $account) {
-                FetchAccountBalanceJob::dispatch($run->id, $account->account_number)
-                    ->onQueue('balance-sync');
+                FetchAccountBalanceJob::dispatch($run->id, $account->account_number, $run->scheduled_end)
+                    ->onQueue(FetchAccountBalanceJob::QUEUE);
             }
 
             $total += count($itemRows);

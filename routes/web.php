@@ -443,8 +443,12 @@ use Illuminate\Support\Facades\Route;
         
         Route::prefix('balance-sync')->name('balance-sync.')->group(function () {
             Route::post('/trigger', [BalanceSyncController::class, 'trigger'])->name('trigger');
+            Route::post('/check-now', [BalanceSyncController::class, 'checkNow'])->name('check-now');
             Route::get('/', [BalanceSyncController::class, 'index'])->name('index');
             Route::get('/{run}', [BalanceSyncController::class, 'show'])->name('show');
+            Route::get('/{run}/export', [BalanceSyncController::class, 'export'])->name('export');
+            Route::post('/{run}/pause', [BalanceSyncController::class, 'pause'])->name('pause');
+            Route::post('/{run}/resume', [BalanceSyncController::class, 'resume'])->name('resume');
         });
 
 
