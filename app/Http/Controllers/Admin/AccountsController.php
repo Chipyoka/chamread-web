@@ -34,7 +34,7 @@ class AccountsController extends Controller
     |--------------------------------------------------------------------------
     |
     | Same convention as DashboardController / ReadingsController: a
-    | SUPERVISOR is restricted to the zone(s) under auth()->user()->district
+    | district-scoped user (SUPERVISOR by default) is restricted to the zone(s) under auth()->user()->district
     | (case-insensitive match against zones.district). Every other role gets
     | null => unrestricted.
     |
@@ -54,7 +54,7 @@ class AccountsController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user || $user->role !== 'SUPERVISOR' || !$user->district) {
+        if (!$user || !$user->isDistrictScoped()) {
             return null;
         }
 

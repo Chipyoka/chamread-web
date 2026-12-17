@@ -154,4 +154,34 @@ class User extends Authenticatable
     {
         return $this->activeDistrictAssignment()?->name;
     }
+
+    /**
+     * The user's role record (users.role holds roles.code).
+     */
+    public function roleRecord(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role', 'code');
+    }
+
+    /**
+     * Whether the user's role grants a permission from config/rbac.php.
+     * Same answer as Gate::allows() / @can for catalogue permissions.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        return app(\App\Services\Rbac\AccessControl::class)->allows($this, $permission);
+    }
+
+    /**
+     * Whether the user only sees data of their own district: their role is
+     * district scoped (SUPERVISOR by default) and they have an active district.
+     */
+    public function isDistrictScoped(): bool
+    {
+        // Role first: it is answered from the session, the district needs a query.
+        return app(\App\Services\Rbac\AccessControl::class)->isDistrictScoped($this)
+            && $this->district !== null;
+    }
 }
+
+// TODO: None

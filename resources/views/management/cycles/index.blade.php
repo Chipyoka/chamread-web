@@ -20,7 +20,7 @@
             </div>
 
             <!-- allow only admins -->
-            @if(in_array(Auth::user()->role, ['ADMIN', 'IT','COMMERCIAL']))
+            @can('management.cycles.manage')
                 <button
                     type="button"
                     x-on:click="$dispatch('open-modal', 'create-cycle')"
@@ -29,7 +29,7 @@
                     <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
                     New Cycle
                 </button>
-            @endif
+            @endcan
         </div>
 
 
@@ -95,6 +95,7 @@
                                 <td class="text-right">
                                     <div class="flex items-center justify-end space-x-2">
                                         
+                                        @can('management.cycles.manage')
                                         <!-- Toggle Download -->
                                         <form method="POST" action="{{ route('management.cycles.toggle-download', $billingCycle) }}" 
                                             class="inline-block">
@@ -130,6 +131,7 @@
                                             <i data-lucide="edit" class="w-3.5 h-3.5 mr-1"></i>
                                             Edit
                                         </button>
+                                        @endcan
 
                                      
 

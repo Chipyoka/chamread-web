@@ -20,7 +20,7 @@
             </div>
 
             <!-- allow only admins and IT -->
-            @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+            @can('system.users.create')
                 <button
                     type="button"
                     x-on:click="$dispatch('open-modal', 'create-user')"
@@ -29,7 +29,7 @@
                     <i data-lucide="user-plus" class="w-4 h-4 mr-2"></i>
                     Add User
                 </button>
-            @endif
+            @endcan
         </div>
 
         <!-- Filters & Search -->
@@ -59,9 +59,7 @@
                     >
                         <option value="">All Roles</option>
                         @foreach($roles as $role)
-                            <option class="uppercase" value="{{ $role }}" {{ request('role') == $role ? 'selected' : '' }}>
-                                {{ ucfirst(strtolower($role)) }}
-                            </option>
+                            <option value="{{ $role->code }}" @selected(request('role') === $role->code)>{{ $role->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -154,19 +152,7 @@
 
                                     <!-- Role -->
                                     <td>
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xxs uppercase font-medium
-                                            {{ $user->role === 'ADMIN' ? 'bg-red-100 text-red-800' : '' }}
-                                            {{ $user->role === 'IT' ? 'bg-purple-100 text-purple-800' : '' }}
-                                            {{ $user->role === 'SUPERVISOR' ? 'bg-blue-100 text-blue-800' : '' }}
-                                            {{ $user->role === 'MD' ? 'bg-indigo-100 text-indigo-800' : '' }}
-                                            {{ $user->role === 'FINANCE' ? 'bg-green-100 text-green-800' : '' }}
-                                            {{ $user->role === 'COMMERCIAL' ? 'bg-yellow-100 text-yellow-800' : '' }}
-                                            {{ $user->role === 'HR' ? 'bg-pink-100 text-pink-800' : '' }}
-                                            {{ $user->role === 'TECHNICAL' ? 'bg-orange-100 text-orange-800' : '' }}
-                                            {{ !in_array($user->role, ['ADMIN','IT','SUPERVISOR','MD','FINANCE','COMMERCIAL','HR','TECHNICAL']) ? 'bg-gray-100 text-gray-800' : '' }}
-                                        ">
-                                            {{ ucfirst(strtolower($user->role)) }}
-                                        </span>
+                                        <x-role-badge :code="$user->role" />
                                     </td>
 
                                     <!-- Status -->
@@ -210,7 +196,7 @@
                                             </button>
 
                                             <!-- Edit -->
-                                            @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                                            @can('system.users.edit')
                                                 <button type="button" 
                                                     x-on:click="$dispatch('open-modal', 'edit-user'); selectUserForEdit(@js(array_merge($user->toArray(), [
                                                         'created_at' => $user->created_at->format('Y-m-d H:i:s'),
@@ -223,7 +209,7 @@
                                                     Edit
                                                 </button>
 
-                                            @endif
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>
@@ -247,7 +233,7 @@
                         <p class="text-gray-500 text-sm">No users found.</p>
                         @if(request()->hasAny(['search', 'role', 'status']))
                             <p class="text-xs text-gray-400">Try adjusting your filters or clear them.</p>
-                        @elseif(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                        @elseif(Auth::user()->can('system.users.create'))
                             <p class="text-xs text-gray-400">Click "Add User" to create your first user.</p>
                         @endif
                     </div>
@@ -330,15 +316,9 @@
                                     class="mt-1 block w-full rounded-sm border-gray-200 systems.users focus:border-primary focus:ring-primary sm:text-sm @error('role') border-red-500 @enderror"
                                 >
                                     <option value="">Select Role</option>
-                                    <option value="ADMIN" {{ old('role') == 'ADMIN' ? 'selected' : '' }}>Admin</option>
-                                    <option value="IT" {{ old('role') == 'IT' ? 'selected' : '' }}>IT</option>
-                                    <option value="SUPERVISOR" {{ old('role') == 'SUPERVISOR' ? 'selected' : '' }}>Supervisor</option>
-                                    <option value="MD" {{ old('role') == 'MD' ? 'selected' : '' }}>Managing Director</option>
-                                    <option value="FINANCE" {{ old('role') == 'FINANCE' ? 'selected' : '' }}>Finance</option>
-                                    <option value="COMMERCIAL" {{ old('role') == 'COMMERCIAL' ? 'selected' : '' }}>Commercial</option>
-                                    <option value="HR" {{ old('role') == 'HR' ? 'selected' : '' }}>Human Resources</option>
-                                    <option value="TECHNICAL" {{ old('role') == 'TECHNICAL' ? 'selected' : '' }}>Technical</option>
-                                    <option value="OTHER" {{ old('role') == 'OTHER' ? 'selected' : '' }}>Other</option>
+                                    @foreach($roles as $role)
+                                        <option value="{{ $role->code }}" @selected(old('role') === $role->code)>{{ $role->name }}</option>
+                                    @endforeach
                                 </select>
                                 @error('role')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -570,7 +550,7 @@
                         <div  x-show="viewUser.id != {{ auth()->id() }}" class="pt-4 border-t border-gray-100 flex justify-between items-center">
                             <div class="flex items-center space-x-3 gap-4">
                                 <!-- Toggle Status Button -->
-                                @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                                @can('system.users.edit')
                                     <template x-if="viewUser.status !== 'INACTIVE'">
                                         <form method="POST" 
                                             :action="toggleStatusAction" 
@@ -594,26 +574,26 @@
                                             <span>Cannot toggle inactive users</span>
                                         </span>
                                     </template>
-                                @endif
+                                @endcan
 
                                 <!-- Edit Button -->
-                                @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                                @can('system.users.edit')
                                     <button type="button" 
                                         x-on:click="$dispatch('close-modal', 'view-user'); $dispatch('open-modal', 'edit-user'); selectUserForEdit(viewUser)"
                                         class="btn btn-secondary">
                                         Edit User
                                     </button>
-                                @endif
+                                @endcan
                             </div>
 
                             <!-- Delete Button -->
-                            @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                            @can('system.users.delete')
                                 <button type="button"
                                     x-on:click="$dispatch('close-modal', 'view-user'); confirmDeleteUser(viewUser)"
                                     class="btn btn-danger">
                                     Delete User
                                 </button>
-                            @endif
+                            @endcan
                         </div>
                     </div>
                 </template>
@@ -682,16 +662,9 @@
                                 required
                                 class="mt-1 block w-full rounded-sm border-gray-200 systems.users focus:border-primary focus:ring-primary sm:text-sm"
                             >
-                                <option value="ADMIN">Admin</option>
-                                <option value="IT">IT</option>
-                                <option value="SUPERVISOR">Supervisor</option>
-                                <option value="MD">Managing Director</option>
-                                <option value="FINANCE">Finance</option>
-                                <option value="COMMERCIAL">Commercial</option>
-                                <option value="HR">Human Resources</option>
-                                <option value="TECHNICAL">Technical</option>
-                                <option value="CSA">CSA</option>
-                                <option value="OTHER">Other</option>
+                                @foreach($allRoles as $role)
+                                    <option value="{{ $role->code }}">{{ $role->name }}</option>
+                                @endforeach
                             </select>
                         </div>
 

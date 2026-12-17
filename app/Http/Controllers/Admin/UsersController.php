@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Role;
 use App\Models\Device;
 use App\Models\District;
 use Illuminate\Http\Request;
@@ -45,15 +46,15 @@ class UsersController extends Controller
             ->withQueryString();
 
         // Get filter options
-        $roles = User::where('role', '!=', 'CSA')
-        ->select('role')
-        ->distinct()
-        ->pluck('role');
+        // Roles from the database (System Admin → Roles & Permissions). CSAs are
+        // listed and created on the CSA pages, so the filter and "Add user" skip them.
+        $allRoles = Role::orderBy('name')->get(['code', 'name']);
+        $roles = $allRoles->where('code', '!=', Role::CSA)->values();
         $statuses = User::select('status')->distinct()->pluck('status');
         $devices = Device::where('status', 'active')->orderBy('name')->get(['id', 'name']);
         $districts = District::where('status', 'active')->orderBy('name')->get(['id', 'name', 'short_code']);
 
-        return view('system.users.index', compact('users', 'roles', 'statuses', 'devices', 'districts'));
+        return view('system.users.index', compact('users', 'roles', 'allRoles', 'statuses', 'devices', 'districts'));
     }
 
     /**
@@ -65,7 +66,7 @@ class UsersController extends Controller
             'name'               => ['required', 'string', 'max:255'],
             'email'              => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'username'           => ['required', 'string', 'max:255', 'unique:users'],
-            'role'               => ['required', 'string', Rule::in(['CSA','SUPERVISOR','ADMIN','COMMERCIAL','MD','FINANCE','HR','TECHNICAL','IT','OTHER'])],
+            'role'               => ['required', 'string', Rule::exists('roles', 'code')],
             'status'             => ['required', 'string', Rule::in(['ACTIVE','SUSPENDED','INACTIVE'])],
             'password'           => ['required', 'confirmed', Rules\Password::defaults()],
             'district_id'        => ['nullable', 'exists:districts,id'],
@@ -120,17 +121,12 @@ class UsersController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        // check user role
-        if(!in_array(Auth::user()->role, ['ADMIN'])){
-            return redirect()->back()
-            ->with('error', 'Insufficient permissions.');
-        };
 
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'username' => ['required', 'string', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'role' => ['required', 'string', Rule::in(['CSA','SUPERVISOR','ADMIN', 'COMMERCIAL', 'MD', 'FINANCE', 'HR', 'TECHNICAL','IT', 'OTHER'])],
+            'role' => ['required', 'string', Rule::exists('roles', 'code')],
             'status' => ['required', 'string', Rule::in(['ACTIVE','SUSPENDED','INACTIVE'])],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
             'device_id' => ['nullable', 'exists:devices,id'],
@@ -170,11 +166,6 @@ class UsersController extends Controller
      */
     public function toggleStatus(User $user)
     {
-           // check user role
-        if(!in_array(Auth::user()->role, ['ADMIN'])){
-            return redirect()->back()
-            ->with('error', 'Insufficient permissions.');
-        };
 
         // Prevent toggling if already INACTIVE
         if ($user->status === 'INACTIVE') {
@@ -198,11 +189,6 @@ class UsersController extends Controller
      */
     public function destroy(User $user)
     {
-           // check user role
-        if(!in_array(Auth::user()->role, ['ADMIN'])){
-            return redirect()->back()
-            ->with('error', 'Insufficient permissions.');
-        };
         
         // Prevent deleting yourself
         if ($user->id === auth()->id()) {

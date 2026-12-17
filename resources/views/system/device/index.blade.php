@@ -81,6 +81,7 @@
                             </td>
                             <td>
                                  <div class="flex items-center gap-3">
+                                        @can('system.devices.manage')
                                         <button class="edit-row btn-action btn-action-edit">
                                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                             Edit
@@ -93,14 +94,15 @@
                                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                             Cancel
                                         </button>
+                                        @endcan
     
                                         <!-- Check if user is admin -->
-                                        @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                                        @can('system.devices.manage')
                                             <button class="delete-row btn-action btn-action-delete">
                                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                                 Delete
                                             </button>
-                                        @endif
+                                        @endcan
                                     </div>
                             </td>
                         </tr>
@@ -112,6 +114,7 @@
             
     
               <div class="mt-6 gap-4 flex justify-end">
+                    @can('system.devices.manage')
                     <button
                         id="addNewRow"
                         class="btn btn-primary"
@@ -126,6 +129,7 @@
                         <i data-lucide="save" class="w-4 h-4 mr-2"></i>
                         Save All Changes
                     </button>
+                    @endcan
                 </div>
         </div>
 
@@ -306,7 +310,7 @@
             });
 
             // Add new row
-            document.getElementById('addNewRow').addEventListener('click', function() {
+            document.getElementById('addNewRow')?.addEventListener('click', function() {
                 const tbody = document.getElementById('devicesTableBody');
                 const newRow = document.createElement('tr');
                 newRow.className = 'hover:bg-gray-50 transition-colors bg-gray-50';
@@ -409,7 +413,7 @@
             });
 
             // Save all changes
-            document.getElementById('saveAllChanges').addEventListener('click', function() {
+            document.getElementById('saveAllChanges')?.addEventListener('click', function() {
                 const rows = document.querySelectorAll('#devicesTableBody tr[data-id]');
                 const updates = [];
 

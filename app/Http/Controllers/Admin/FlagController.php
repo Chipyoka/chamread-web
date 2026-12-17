@@ -31,11 +31,6 @@ class FlagController extends Controller
      */
     public function store(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -72,11 +67,6 @@ class FlagController extends Controller
      */
     public function update(Request $request, Flag $flag)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
       $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -121,11 +111,6 @@ class FlagController extends Controller
      */
     public function destroy(Flag $flag)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         if ($flag->is_system) {
             return response()->json([
@@ -142,11 +127,6 @@ class FlagController extends Controller
      */
     public function storeRule(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'flag_id' => 'required|exists:flags,id',
@@ -206,11 +186,6 @@ class FlagController extends Controller
      */
     public function updateRule(Request $request, FlagRule $flagRule)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
 
         $validator = Validator::make($request->all(), [
@@ -262,11 +237,6 @@ class FlagController extends Controller
      */
     public function destroyRule(FlagRule $flagRule)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $flagRule->delete();
         return response()->json(['message' => 'Flag rule deleted successfully']);
@@ -277,11 +247,6 @@ class FlagController extends Controller
      */
     public function bulkUpdate(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'updates' => 'required|array',

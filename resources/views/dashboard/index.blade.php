@@ -110,7 +110,7 @@
                         @endif
                     </div>
 
-                    @if(in_array(Auth::user()->role, ['ADMIN', 'IT']) || Auth::user()->role === 'COMMERCIAL')
+                    @can('management.cycles.view')
                         <!-- Edit -->
                          <div class="hidden lg:block">
                              <x-micro-button
@@ -121,7 +121,7 @@
                                  Update
                              </x-micro-button>
                          </div>
-                    @endif
+                    @endcan
                     
                     </div>
                     <!-- Date cards -->

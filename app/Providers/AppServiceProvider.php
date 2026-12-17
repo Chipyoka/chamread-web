@@ -14,6 +14,8 @@ use App\Models\FlagRule;
 use App\Observers\FlagObserver;
 use App\Services\RuleEvaluator;
 use Illuminate\Support\ServiceProvider;
+use App\Services\Rbac\AccessControl;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(AccessControl::class);
+
           $this->app->singleton(FlagService::class, function ($app) {
             return new FlagService(
                 $app->make(RuleEvaluator::class)
@@ -38,6 +42,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Catalogue permissions (config/rbac.php) are answered from the database
+        // grants; any other ability falls through to regular gates and policies.
+        Gate::before(function (User $user, string $ability) {
+            $access = app(AccessControl::class);
+
+            return $access->isPermission($ability) ? $access->allows($user, $ability) : null;
+        });
+
         View::composer('layouts.navigation', function ($view) {
             $hasUnreadNotifications = SystemNotification::where('is_read', false)->exists();
             $view->with('hasUnreadNotifications', $hasUnreadNotifications);

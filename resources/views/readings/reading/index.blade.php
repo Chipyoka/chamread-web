@@ -22,7 +22,7 @@
             </div>
 
           
-            @if(in_array(Auth::user()->role, ['ADMIN', 'IT', 'COMMERCIAL', 'SUPERVISOR']))
+            @can('readings.meter-readings.export')
                 @php
                     $r =  method_exists($readings, 'total') ? $readings->total() : $readings->count();
                 @endphp
@@ -45,7 +45,7 @@
                         Export Excel (0)
                     </span>
                 @endif
-            @endif
+            @endcan
            
         </div>
 

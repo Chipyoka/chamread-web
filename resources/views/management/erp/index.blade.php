@@ -100,6 +100,7 @@
                     <i data-lucide="refresh-cw" class="w-5 h-5 text-gray-500"></i>
                 </a>
 
+                @can('management.erp.manage')
                 <button
                     type="button"
                     x-data
@@ -109,6 +110,7 @@
                     <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                     Import file
                 </button>
+                @endcan
             </div>
         </div>
 
@@ -237,7 +239,7 @@
                     @endforelse
                 </div>
             @else
-                <p class="text-gray-500 text-xs py-4">No imports yet. Use <span class="font-medium">Import file</span> to upload a template.</p>
+                <p class="text-gray-500 text-xs py-4">No imports yet.@can('management.erp.manage') Use <span class="font-medium">Import file</span> to upload a template.@endcan</p>
             @endif
 
             <div class="flex justify-between items-center">
@@ -287,6 +289,7 @@
                                     {{ $cycle->end_date?->format('D d M Y') ?? '-' }}
                                 </td>
                                 <td class="text-right">
+                                    @can('management.erp.manage')
                                     <a
                                         href="{{ route('management.monthly-template.export', $cycle) }}"
                                         class="btn-action btn-action-view"
@@ -298,6 +301,7 @@
                                             {{ number_format($cycle->readings_count ?? $cycle->readings()->count()) }}
                                         </span>
                                     </a>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty

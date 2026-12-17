@@ -17,7 +17,7 @@ class CustomerAccountIssueController extends Controller
     | District Scoping Helper
     |--------------------------------------------------------------------------
     |
-    | Same convention as the other Admin controllers: a SUPERVISOR is
+    | Same convention as the other Admin controllers: a district-scoped user is
     | restricted to the zone(s) under auth()->user()->district (case-
     | insensitive match against zones.district). Every other role gets
     | null => unrestricted.
@@ -38,7 +38,7 @@ class CustomerAccountIssueController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user || $user->role !== 'SUPERVISOR' || !$user->district) {
+        if (!$user || !$user->isDistrictScoped()) {
             return null;
         }
 

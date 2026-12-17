@@ -17,13 +17,13 @@ class UnmeteredController extends Controller
      * Zone IDs the current user may see. null = unrestricted.
      *
      * Same convention as Admin\ReadingsController and DashboardController:
-     * a SUPERVISOR is limited to the zones of their district.
+     * a district-scoped user is limited to the zones of their district.
      */
     private function scopedZoneIds(): ?array
     {
         $user = auth()->user();
 
-        if (! $user || $user->role !== 'SUPERVISOR' || ! $user->district) {
+        if (! $user || ! $user->isDistrictScoped()) {
             return null;
         }
 

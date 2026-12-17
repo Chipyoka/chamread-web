@@ -241,7 +241,7 @@
                                             'account_url' => $reading->account ? route('readings.accounts.show', $reading->account) : null,
                                         ];
                                     @endphp
-                                    @if(!$reading->pendingReread)
+                                    @if(!$reading->pendingReread && auth()->user()->can('readings.meter-readings.review'))
                                         <x-micro-button
                                             variant="warning"
                                             type="button"
@@ -252,7 +252,7 @@
                                         </x-micro-button>
                                     @endif
 
-                                    @if($reading->pendingReread)
+                                    @if($reading->pendingReread && auth()->user()->can('readings.meter-readings.review'))
                                         <x-micro-button
                                             variant="success"
                                             href="{{ route('readings.meter-readings.re-read.complete', $reading) }}"
@@ -261,7 +261,7 @@
                                     @endif
 
                                     <!-- Verify (manual verification) -->
-                                    @if($reading->verification_status === 'flagged')
+                                    @if($reading->verification_status === 'flagged' && auth()->user()->can('readings.meter-readings.verify'))
                                         <form method="POST" action="{{ route('readings.meter-readings.verify', $reading) }}" class="inline-flex" data-confirm="Verify this reading? This cannot be undone." data-confirm-title="Verify reading" data-confirm-button="Verify">
                                             @csrf
                                             @if($reading->verified_at)

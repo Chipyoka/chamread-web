@@ -34,7 +34,7 @@ class ReadingsController extends Controller
     | District Scoping Helpers
     |--------------------------------------------------------------------------
     |
-    | Same convention as DashboardController: a SUPERVISOR is restricted to
+    | Same convention as DashboardController: a district-scoped user is restricted to
     | the zone(s) under auth()->user()->district (case-insensitive match
     | against zones.district). Every other role gets null => unrestricted.
     |
@@ -54,7 +54,7 @@ class ReadingsController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user || $user->role !== 'SUPERVISOR' || !$user->district) {
+        if (!$user || !$user->isDistrictScoped()) {
             return null;
         }
 

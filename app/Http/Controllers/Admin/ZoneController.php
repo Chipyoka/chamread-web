@@ -30,11 +30,6 @@ class ZoneController extends Controller
      */
     public function store(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'code' => 'required|string|max:255|unique:zones,code',
@@ -67,11 +62,6 @@ class ZoneController extends Controller
      */
     public function update(Request $request, Zone $zone)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'code' => 'required|string|max:255|unique:zones,code,' . $zone->id,
@@ -104,11 +94,6 @@ class ZoneController extends Controller
      */
     public function destroy(Zone $zone)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         if (CsaAssignment::where('zone_id', $zone->id)->exists()) {
         return response()->json([
@@ -125,11 +110,6 @@ class ZoneController extends Controller
      */
     public function bulkUpdate(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'updates' => 'required|array',
@@ -155,11 +135,6 @@ class ZoneController extends Controller
      */
     public function import(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'file' => 'required|file|mimes:xlsx,xls,csv|max:5120', // 5MB max
@@ -202,10 +177,6 @@ class ZoneController extends Controller
      */
     public function downloadTemplate()
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return redirect()->back()
-                ->with('error', 'Insufficient permissions.');
-        }
 
         // Create a simple CSV template
         $headers = [

@@ -93,6 +93,7 @@
         </div>
 
         <div class="mt-6 gap-4 flex justify-end">
+            @can('system.flags.manage')
             <button
                 id="addNewRule"
                 class="btn btn-primary"
@@ -100,6 +101,7 @@
                 <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
                 New Rule
             </button>
+            @endcan
         </div>
     </div>
     <div class="card space-y-4 overflow-hidden">
@@ -373,7 +375,7 @@
         });
 
         // Add new rule
-        document.getElementById('addNewRule').addEventListener('click', function() {
+        document.getElementById('addNewRule')?.addEventListener('click', function() {
             // Create a select for flags
             const flagOptions = @json($flags->map(fn($f) => ['id' => $f->id, 'name' => $f->name, 'applies_to' => $f->applies_to]));
             

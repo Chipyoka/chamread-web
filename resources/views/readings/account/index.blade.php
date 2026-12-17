@@ -20,7 +20,7 @@
                 </p>
             </div>
 
-            @if(in_array(Auth::user()->role, ['ADMIN', 'IT', 'COMMERCIAL']))
+            @can('readings.accounts.export')
                 @if($accounts->total() > 0)
                     <div>
 
@@ -50,7 +50,7 @@
                         Export Excel (0)
                     </span>
                 @endif
-            @endif
+            @endcan
         </div>
 
         <!-- Table -->

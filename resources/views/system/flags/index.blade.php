@@ -22,6 +22,7 @@
 
             <div class="flex items-center justify-end gap-4">
 
+                @can('system.flags.manage')
                 <form action="{{ route('systems.flags.evaluate') }}" method="POST" data-confirm="Re-evaluate the flag rules on all records now?" data-confirm-title="Run flag evaluation" data-confirm-button="Run evaluation">
                     @csrf
                     <button type="submit"                    
@@ -39,6 +40,7 @@
                     <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
                     New Flag
                 </button>
+                @endcan
             </div>
         </div>
 
@@ -111,7 +113,7 @@
                 }
 
                 // Add new flag button
-                document.getElementById('addNewFlag').addEventListener('click', function() {
+                document.getElementById('addNewFlag')?.addEventListener('click', function() {
                     // This will be handled by the flags-list component
                     window.dispatchEvent(new CustomEvent('addNewFlag'));
                 });

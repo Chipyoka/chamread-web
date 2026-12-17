@@ -27,6 +27,7 @@
 
 
         <div class="flex items-center gap-2">
+        @can('readings.csas.assign')
         <a
             href="{{ route('readings.csas.bulk-assign.index') }}"
             class="btn btn-outline"
@@ -34,8 +35,9 @@
             <i data-lucide="layers" class="w-4 h-4 mr-2"></i>
             Bulk Assign
         </a>
+        @endcan
 
-        @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+        @can('readings.csas.create')
 
             <button
                 type="button"
@@ -49,7 +51,7 @@
 
             </button>
 
-        @endif
+        @endcan
         </div>
 
 
@@ -302,7 +304,7 @@
                         <td class="text-right space-x-2">
 
 
-                    @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                    @can('readings.csas.edit')
 
                         <!-- Edit -->
 
@@ -323,7 +325,7 @@
                         >
                             edit
                         </x-micro-button>
-                    @endif
+                    @endcan
 
 
 

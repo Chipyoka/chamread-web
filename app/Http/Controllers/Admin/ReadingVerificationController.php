@@ -11,19 +11,13 @@ use Illuminate\Support\Facades\Auth;
 
 class ReadingVerificationController extends Controller
 {
-    // Adjust to your real supervisor role names.
-    private const ALLOWED_ROLES = ['ADMIN', 'SUPERVISOR'];
-
     /**
      * Supervisor confirms a flagged reading: flagged -> manual.
      * The flags stay attached as history of why it was held.
      */
     public function verify(Reading $reading) : RedirectResponse
     {
-        if (!in_array(Auth::user()->role, self::ALLOWED_ROLES, true)) {
-            return back()->with('error', 'Insufficient permissions.', 403);
-        }
-
+        // Access: route middleware can:readings.meter-readings.verify.
         // Conditional update: only a still-flagged reading can be verified,
         // so a double click or two supervisors can't both succeed.
         $updated = Reading::whereKey($reading->getKey())

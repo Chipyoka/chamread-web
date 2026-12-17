@@ -21,7 +21,7 @@
                 </p>
             </div>
 
-            @if(in_array(Auth::user()->role, ['ADMIN', 'IT', 'COMMERCIAL']))
+            @can('readings.issues.export')
                 @if($issues->total() > 0)
                     <a
                         href="{{ route('readings.issues.export', request()->query()) }}"
@@ -41,7 +41,7 @@
                         Export Excel (0)
                     </span>
                 @endif
-            @endif
+            @endcan
         </div>
 
         <!-- Table -->
@@ -352,7 +352,7 @@
                         <!-- Action Buttons -->
                         <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
                             <div class="flex items-center space-x-3 gap-4">
-                                @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                                @can('readings.issues.update')
                                     <!-- Mark Complete Button -->
                                     <template x-if="viewIssue.status === 'pending'">
                                         <form method="POST" 
@@ -399,7 +399,7 @@
                                             <span>This issue has been cancelled</span>
                                         </span>
                                     </template>
-                                @endif
+                                @endcan
                             </div>
 
                             <!-- Close Modal Button -->

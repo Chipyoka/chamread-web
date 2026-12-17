@@ -15,7 +15,7 @@
                 </div>
                 <x-button
                         variant="secondary"
-                        href="{{ route('dashboard.dashboard.index') }}"
+                        href="{{ route('home') }}"
                         icon="arrow-left"
                     >
                         Back to home

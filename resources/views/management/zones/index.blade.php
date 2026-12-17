@@ -19,6 +19,7 @@
             </div>
 
              <div class="flex items-center gap-3">
+                @can('management.zones.manage')
                 <!-- Import Button -->
                 <button 
                     id="importButton"
@@ -36,6 +37,7 @@
                     <i data-lucide="file-down" class="w-4 h-4 mr-2"></i>
                     Download Template
                 </a>
+                @endcan
                 
                
             </div>
@@ -149,6 +151,7 @@
                             <td>
                                 <div class="flex items-center gap-3">
                                     @if ($zone->assignments_count == 0)
+                                        @can('management.zones.manage')
                                         <button class="edit-row btn-action btn-action-edit">
                                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                             Edit
@@ -161,9 +164,10 @@
                                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                             Cancel
                                         </button>
+                                        @endcan
                                         
                                         <!-- Check if user is admin -->
-                                        @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                                        @can('management.zones.delete')
                                     
 
                                             <button class="delete-row btn-action btn-action-delete">
@@ -171,7 +175,7 @@
                                                 Delete
                                             </button>
                                             
-                                            @endif
+                                            @endcan
                                             @else
                                                 <span class="text-xs italic text-gray-500">Locked</span>
                                         @endif
@@ -188,6 +192,7 @@
             </div>
 
             <div class="mt-6 gap-4 flex justify-end">
+                @can('management.zones.manage')
                 <button 
                         id="addNewRow"
                         class="btn btn-primary"
@@ -201,6 +206,7 @@
                 >
                     Save All Changes
                 </button>
+                @endcan
             </div>
         </div>
     </div>
@@ -391,7 +397,7 @@
                 });
 
                 // Add new row
-                document.getElementById('addNewRow').addEventListener('click', function() {
+                document.getElementById('addNewRow')?.addEventListener('click', function() {
                     const tbody = document.getElementById('zonesTableBody');
                     const newRow = document.createElement('tr');
                     newRow.className = 'hover:bg-gray-50 transition-colors bg-gray-50';
@@ -484,7 +490,7 @@
                 });
 
                 // Save all changes
-                document.getElementById('saveAllChanges').addEventListener('click', function() {
+                document.getElementById('saveAllChanges')?.addEventListener('click', function() {
                     const rows = document.querySelectorAll('#zonesTableBody tr[data-id]');
                     const updates = [];
 
@@ -531,7 +537,7 @@
                 });
 
                 // Import Modal
-                document.getElementById('importButton').addEventListener('click', function() {
+                document.getElementById('importButton')?.addEventListener('click', function() {
                     importModal.classList.remove('hidden');
                     document.getElementById('importResult').classList.add('hidden');
                     document.getElementById('importProgress').classList.add('hidden');

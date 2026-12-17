@@ -5,7 +5,7 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard.dashboard.index') }}">
+                    <a href="{{ route('home') }}">
                        <img src="{{ asset('images/app_logo.png') }}" alt="logo" class="h-10">
                     </a>
                     
@@ -31,6 +31,7 @@
                 </div>
             </div>
 
+            @can('search.use')
             <!-- Search bar -->
             <div class="hidden md:block lg:w-[26rem] xl:w-[30rem]">
                 <form action="{{ route('dashboard.search.results') }}" method="GET" class="w-full">
@@ -77,6 +78,9 @@
                 </div>
                 </form>
             </div>
+            @else
+                <div></div>
+            @endcan
                     
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6 cursor-default">
@@ -85,19 +89,7 @@
                     @php
                         $user = Auth::user();
                     @endphp
-                    <span class="inline-flex items-center px-2.5 py-1.5 rounded-sm text-xxs uppercase font-medium
-                            {{ $user->role === 'ADMIN' ? 'bg-red-100 text-red-800' : '' }}
-                            {{ $user->role === 'IT' ? 'bg-purple-100 text-purple-800' : '' }}
-                            {{ $user->role === 'SUPERVISOR' ? 'bg-blue-100 text-blue-800' : '' }}
-                            {{ $user->role === 'MD' ? 'bg-indigo-100 text-indigo-800' : '' }}
-                            {{ $user->role === 'FINANCE' ? 'bg-green-100 text-green-800' : '' }}
-                            {{ $user->role === 'COMMERCIAL' ? 'bg-yellow-100 text-yellow-800' : '' }}
-                            {{ $user->role === 'HR' ? 'bg-pink-100 text-pink-800' : '' }}
-                            {{ $user->role === 'TECHNICAL' ? 'bg-orange-100 text-orange-800' : '' }}
-                            {{ !in_array($user->role, ['ADMIN','IT','SUPERVISOR','MD','FINANCE','COMMERCIAL','HR','TECHNICAL']) ? 'bg-gray-100 text-gray-800' : '' }}
-                        ">
-                            {{ ucfirst(strtolower($user->role)) }}
-                        </span>
+                    <x-role-badge :code="$user->role" class="py-1.5" />
                 </div>
                 @if($user->district)
                 <div
@@ -160,9 +152,15 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard.dashboard.index')" :active="request()->routeIs('dashboard.dashboard.index')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
+            {{-- Same menu as the sidebar (hidden on small screens), from the user's access snapshot. --}}
+            @foreach(app(\App\Services\Rbac\AccessControl::class)->forUser(Auth::user())['menu'] as $menuGroup)
+                <p class="px-4 pt-2 text-xxs uppercase tracking-wide text-gray-400">{{ $menuGroup['label'] }}</p>
+                @foreach($menuGroup['items'] as $menuItem)
+                    <x-responsive-nav-link :href="route($menuItem['route'])" :active="request()->routeIs($menuItem['pattern'])">
+                        {{ $menuItem['label'] }}
+                    </x-responsive-nav-link>
+                @endforeach
+            @endforeach
         </div>
 
         <!-- Responsive Settings Options -->

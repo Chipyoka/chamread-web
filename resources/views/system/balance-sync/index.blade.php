@@ -32,6 +32,7 @@
             </div>
 
             <div class="flex items-center gap-2">
+                @can('system.balance-sync.manage')
                 {{-- A scheduled (pending) run can still be brought forward; a run in progress cannot. --}}
                 <form method="POST" action="{{ route('systems.balance-sync.check-now') }}"
                       data-confirm="{{ $activeRun ? 'Start the scheduled run now? It will run for 12 hours.' : 'Start checking all balances now? The run lasts up to 12 hours.' }}" data-confirm-title="Check balances now" data-confirm-button="Start now">
@@ -52,6 +53,7 @@
                         Schedule Sync
                     </button>
                 </form>
+                @endcan
             </div>
         </div>
 
@@ -60,7 +62,7 @@
             <p class="text-gray-400 text-xs uppercase">Current run</p>
 
             @if(!$activeRun)
-                <p class="text-sm text-gray-500">No run is scheduled. Use Check Now to start immediately, or Schedule Sync for the next 18:00 window.</p>
+                <p class="text-sm text-gray-500">No run is scheduled.@can('system.balance-sync.manage') Use Check Now to start immediately, or Schedule Sync for the next 18:00 window.@endcan</p>
             @else
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="space-y-1">
@@ -97,6 +99,7 @@
                             Refresh
                         </a>
 
+                        @can('system.balance-sync.manage')
                         @if(in_array($activeRun->status, ['running', 'paused_api_down'], true))
                             <form method="POST" action="{{ route('systems.balance-sync.pause', $activeRun) }}"
                                   data-confirm="Requests to the balance API stop until you resume run #{{ $activeRun->id }}." data-confirm-title="Pause run #{{ $activeRun->id }}?" data-confirm-button="Pause" data-confirm-variant="warning">
@@ -120,6 +123,7 @@
                                 </button>
                             </form>
                         @endif
+                        @endcan
                     </div>
                 </div>
 

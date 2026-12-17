@@ -33,11 +33,6 @@ class MeterReadingCodeController extends Controller
             'status' => 'required|in:active,inactive',
         ]);
 
-        if (!in_array(Auth::user()->role, ['ADMIN','COMMERCIAL'])) {
-                return response()->json([
-                    'error' => 'Insufficient permissions.'
-                ], 403);
-        }
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
@@ -74,11 +69,6 @@ class MeterReadingCodeController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         };
 
-        if (!in_array(Auth::user()->role, ['ADMIN','COMMERCIAL'])) {
-                return response()->json([
-                    'error' => 'Insufficient permissions.'
-                ], 403);
-        }
         
 
         $meterReadingCode->update([
@@ -100,11 +90,6 @@ class MeterReadingCodeController extends Controller
      */
     public function destroy(MeterReadingCode $meterReadingCode)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN','IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $meterReadingCode->delete();
 
@@ -123,11 +108,6 @@ class MeterReadingCodeController extends Controller
             'updates.*.status' => 'required|in:active,inactive',
         ]);
 
-        if (!in_array(Auth::user()->role, ['ADMIN','COMMERCIAL'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);

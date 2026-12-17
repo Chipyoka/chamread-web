@@ -8,7 +8,7 @@
                     <h2 class="text-xl font-semibold">{{ $currentCycle->name ?? 'Not Set' }}</h2>
 
 
-                    @if(in_array(Auth::user()->role, ['ADMIN', 'IT']) || Auth::user()->role === 'SUPERVISOR')
+                    @can('management.cycles.view')
                         <!-- Edit -->
                         <x-micro-button
                             variant="edit"
@@ -17,7 +17,7 @@
                         >
                             Update
                         </x-micro-button>
-                    @endif
+                    @endcan
                     
                     </div>
                     <!-- Date cards -->

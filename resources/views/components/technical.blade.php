@@ -188,7 +188,7 @@
                                 
                                 @if($reading->latestResolve)
                                     <p class="text-xxs bg-green-50 py-1.5 px-2 rounded text-green-500">Resolved</p>
-                                @else
+                                @elseif(auth()->user()->can('readings.meter-readings.review'))
                                     <x-micro-button
                                         variant="warning"
                                         href="{{ route('readings.meter-readings.resolve', $reading) }}"

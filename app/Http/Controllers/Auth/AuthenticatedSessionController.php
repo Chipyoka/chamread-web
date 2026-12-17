@@ -81,7 +81,9 @@ class AuthenticatedSessionController extends Controller
             'last_login_at' => now()
         ]);
 
-        return redirect()->intended(route('dashboard.dashboard.index', absolute: false));
+        // The loading screen loads the user's role, permissions and menu, then
+        // continues to the page they asked for or their first menu page.
+        return redirect()->route('access.loading', ['next' => $request->session()->pull('url.intended')]);
     }
 
     /**

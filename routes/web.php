@@ -25,30 +25,38 @@ use App\Http\Controllers\Admin\ReadingVerificationController;
 use App\Http\Controllers\Admin\CustomerAccountIssueController;
 use App\Http\Controllers\Admin\UnmeteredController;
 use App\Http\Controllers\AppDownloadController;
+use App\Http\Controllers\AccessLoadingController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\MenuController;
 
 
 
 
 use Illuminate\Support\Facades\Route;
 
-    Route::get('/', function () {
-        return redirect()->route(auth()->check() ? 'dashboard.dashboard.index' : 'login');
+    // "/" and the logo: the user's first menu page, through the loading screen when needed.
+    Route::get('/', [AccessLoadingController::class, 'home'])->name('home');
+
+    // Loading screen shown once after login (role, permissions and menu into the session).
+    Route::middleware('auth')->group(function () {
+        Route::get('/loading', [AccessLoadingController::class, 'show'])->name('access.loading');
+        Route::post('/loading', [AccessLoadingController::class, 'load'])->name('access.load');
     });
 
 
-    Route::get('/search', [DashboardController::class, 'search'])->middleware(['auth','role:ADMIN,COMMERCIAL,SUPERVISOR,IT'])->name('dashboard.search.results');
+    Route::get('/search', [DashboardController::class, 'search'])->middleware(['auth', 'dashboard', 'can:search.use'])->name('dashboard.search.results');
 
 
-    Route::middleware(['auth','role:ADMIN,COMMERCIAL,SUPERVISOR,IT'])->group(function () {
+    Route::middleware(['auth', 'dashboard'])->group(function () {
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-        Route::get('/csas/map', [ProfileController::class,'edit'])->name('csas.map');
-        Route::get('/readings', [ReadingsController::class,'index'])->name('readings.index');
-        Route::get('/accounts', [AccountsController::class,'index'])->name('accounts.index');
-        Route::get('/analytics', [AnalyticsController::class,'index'])->name('analytics.index');
-        Route::get('/admin/settings', [AdminController::class,'index'])->name('readings.settings');
-        Route::get('/audit', [AuditController::class,'index'])->name('audit.index');
+        Route::get('/csas/map', [ProfileController::class,'edit'])->middleware('can:readings.csas.view')->name('csas.map');
+        Route::get('/readings', [ReadingsController::class,'index'])->middleware('can:readings.meter-readings.view')->name('readings.index');
+        Route::get('/accounts', [AccountsController::class,'index'])->middleware('can:readings.accounts.view')->name('accounts.index');
+        Route::get('/analytics', [AnalyticsController::class,'index'])->middleware('can:management.reports.view')->name('analytics.index');
+        Route::get('/admin/settings', [AdminController::class,'index'])->middleware('can:system.users.view')->name('readings.settings');
+        Route::get('/audit', [AuditController::class,'index'])->middleware('can:system.users.view')->name('audit.index');
     });
 
 
@@ -62,13 +70,13 @@ use Illuminate\Support\Facades\Route;
      */
     Route::prefix('dashboard')
         ->name('dashboard.')
-        ->middleware(['auth', 'role:ADMIN,COMMERCIAL,SUPERVISOR,IT,TECHNICAL'])
+        ->middleware(['auth', 'dashboard'])
         ->group(function () {
 
-        Route::get('/overview', [DashboardController::class, 'index'])->name('dashboard.index');
-        Route::get('/supervisor', [DashboardController::class, 'supervisor'])->name('supervisor.index');
-        Route::get('/technical', [DashboardController::class, 'technical'])->name('technical.index');
-        Route::get('/performance', [PerformanceController::class, 'index'])->name('performance.index');
+        Route::get('/overview', [DashboardController::class, 'index'])->middleware('can:dashboard.overview.view')->name('dashboard.index');
+        Route::get('/supervisor', [DashboardController::class, 'supervisor'])->middleware('can:dashboard.supervisor.view')->name('supervisor.index');
+        Route::get('/technical', [DashboardController::class, 'technical'])->middleware('can:dashboard.technical.view')->name('technical.index');
+        Route::get('/performance', [PerformanceController::class, 'index'])->middleware('can:dashboard.performance.view')->name('performance.index');
     });
 
     /**
@@ -76,7 +84,7 @@ use Illuminate\Support\Facades\Route;
      */
     Route::prefix('readings')
         ->name('readings.')
-        ->middleware(['auth', 'role:ADMIN,COMMERCIAL,SUPERVISOR,IT'])
+        ->middleware(['auth', 'dashboard'])
         ->group(function () {
 
         /**
@@ -91,30 +99,30 @@ use Illuminate\Support\Facades\Route;
              * CORE CRUD
              * -------------------------------
              */
-            Route::get('/', [CsaController::class, 'index'])->name('index');
-            Route::get('/create', [CsaController::class, 'create'])->name('create');
-            Route::post('/', [CsaController::class, 'store'])->name('store');
+            Route::get('/', [CsaController::class, 'index'])->middleware('can:readings.csas.view')->name('index');
+            Route::get('/create', [CsaController::class, 'create'])->middleware('can:readings.csas.create')->name('create');
+            Route::post('/', [CsaController::class, 'store'])->middleware('can:readings.csas.create')->name('store');
 
             // Registered before /{csa} so "bulk-assign" is not taken as a CSA id.
-            Route::get('/bulk-assign', [CsaBulkAssignmentController::class, 'index'])->name('bulk-assign.index');
-            Route::post('/bulk-assign', [CsaBulkAssignmentController::class, 'store'])->name('bulk-assign.store');
+            Route::get('/bulk-assign', [CsaBulkAssignmentController::class, 'index'])->middleware('can:readings.csas.assign')->name('bulk-assign.index');
+            Route::post('/bulk-assign', [CsaBulkAssignmentController::class, 'store'])->middleware('can:readings.csas.assign')->name('bulk-assign.store');
 
-            Route::get('/{csa}', [CsaController::class, 'show'])->name('show');
-            Route::get('/{csa}/edit', [CsaController::class, 'edit'])->name('edit');
-            Route::put('/{csa}', [CsaController::class, 'update'])->name('update');
-            Route::delete('/{csa}', [CsaController::class, 'destroy'])->name('destroy');
+            Route::get('/{csa}', [CsaController::class, 'show'])->middleware('can:readings.csas.view')->name('show');
+            Route::get('/{csa}/edit', [CsaController::class, 'edit'])->middleware('can:readings.csas.edit')->name('edit');
+            Route::put('/{csa}', [CsaController::class, 'update'])->middleware('can:readings.csas.edit')->name('update');
+            Route::delete('/{csa}', [CsaController::class, 'destroy'])->middleware('can:readings.csas.delete')->name('destroy');
 
             /**
              * -------------------------------
              * ASSIGNMENTS
              * -------------------------------
              */
-            Route::get('/{csa}/assign', [CsaController::class, 'assign'])->name('assign');
-            Route::post('/{csa}/assign', [CsaController::class, 'storeAssignment'])->name('assign.store');
+            Route::get('/{csa}/assign', [CsaController::class, 'assign'])->middleware('can:readings.csas.assign')->name('assign');
+            Route::post('/{csa}/assign', [CsaController::class, 'storeAssignment'])->middleware('can:readings.csas.assign')->name('assign.store');
 
-            Route::get('/{csa}/readings', [CsaController::class, 'csaReadings'])->name('readings');
-            Route::get('/{csa}/accounts', [CsaController::class, 'assignedAccounts'])->name('accounts');
-            Route::get('/{csa}/accounts/pending/download', [CsaController::class, 'downloadPending'])->name('accounts.pending.download');
+            Route::get('/{csa}/readings', [CsaController::class, 'csaReadings'])->middleware('can:readings.csas.view')->name('readings');
+            Route::get('/{csa}/accounts', [CsaController::class, 'assignedAccounts'])->middleware('can:readings.csas.view')->name('accounts');
+            Route::get('/{csa}/accounts/pending/download', [CsaController::class, 'downloadPending'])->middleware('can:readings.csas.view')->name('accounts.pending.download');
         });
 
 
@@ -130,20 +138,20 @@ use Illuminate\Support\Facades\Route;
              * CORE CRUD
              * -------------------------------
              */
-            Route::get('/', [AccountsController::class, 'index'])->name('index');
-            Route::get('/create', [AccountsController::class, 'create'])->name('create');
-            Route::post('/', [AccountsController::class, 'store'])->name('store');
+            Route::get('/', [AccountsController::class, 'index'])->middleware('can:readings.accounts.view')->name('index');
+            Route::get('/create', [AccountsController::class, 'create'])->middleware('can:readings.accounts.edit')->name('create');
+            Route::post('/', [AccountsController::class, 'store'])->middleware('can:readings.accounts.edit')->name('store');
 
             // Before /{account}: links that only know the account number (field issues, balance sync items).
-            Route::get('/number/{accountNumber}', [AccountsController::class, 'showByNumber'])->name('by-number');
-            Route::get('/{account}', [AccountsController::class, 'show'])->name('show');
-            Route::get('/{account}/edit', [AccountsController::class, 'edit'])->name('edit');
-            Route::put('/{account}', [AccountsController::class, 'update'])->name('update');
-            Route::delete('/{account}', [AccountsController::class, 'destroy'])->name('destroy');
+            Route::get('/number/{accountNumber}', [AccountsController::class, 'showByNumber'])->middleware('can:readings.accounts.view')->name('by-number');
+            Route::get('/{account}', [AccountsController::class, 'show'])->middleware('can:readings.accounts.view')->name('show');
+            Route::get('/{account}/edit', [AccountsController::class, 'edit'])->middleware('can:readings.accounts.edit')->name('edit');
+            Route::put('/{account}', [AccountsController::class, 'update'])->middleware('can:readings.accounts.edit')->name('update');
+            Route::delete('/{account}', [AccountsController::class, 'destroy'])->middleware('can:readings.accounts.edit')->name('destroy');
             
-            Route::get('/{account}/export', [AccountsController::class, 'export'])->name('export');
-            Route::get('/accounts/export/bulk', [AccountsController::class, 'exportExcel'])->name('export.excel');
-            Route::post('/accounts/export/filtered', [AccountsController::class, 'downloadAccounts'])->name('export.filtered');
+            Route::get('/{account}/export', [AccountsController::class, 'export'])->middleware('can:readings.accounts.view')->name('export');
+            Route::get('/accounts/export/bulk', [AccountsController::class, 'exportExcel'])->middleware('can:readings.accounts.export')->name('export.excel');
+            Route::post('/accounts/export/filtered', [AccountsController::class, 'downloadAccounts'])->middleware('can:readings.accounts.view')->name('export.filtered');
            
         });
 
@@ -159,18 +167,18 @@ use Illuminate\Support\Facades\Route;
              * CORE CRUD
              * -------------------------------
              */
-            Route::get('/', [ReadingsController::class, 'index'])->name('index');
-            Route::get('/{reading}', [ReadingsController::class, 'show'])->name('show');
+            Route::get('/', [ReadingsController::class, 'index'])->middleware('can:readings.meter-readings.view')->name('index');
+            Route::get('/{reading}', [ReadingsController::class, 'show'])->middleware('can:readings.meter-readings.view')->name('show');
 
-            Route::post('/{reading}/re-read', [ReadingsController::class, 'requestReread'])->name('re-read');
-            Route::get('/{reading}/re-read/complete', [ReadingsController::class, 'completeReread'])->name('re-read.complete');
+            Route::post('/{reading}/re-read', [ReadingsController::class, 'requestReread'])->middleware('can:readings.meter-readings.review')->name('re-read');
+            Route::get('/{reading}/re-read/complete', [ReadingsController::class, 'completeReread'])->middleware('can:readings.meter-readings.review')->name('re-read.complete');
 
-            Route::get('/{reading}/technical/resolve', [ReadingsController::class, 'resolveReading'])->name('resolve');
+            Route::get('/{reading}/technical/resolve', [ReadingsController::class, 'resolveReading'])->middleware('can:readings.meter-readings.review')->name('resolve');
 
-            Route::get('/{reading}/export', [ReadingsController::class, 'export'])->name('export');
-            Route::get('/export/bulk', [ReadingsController::class, 'exportExcel'])->name('export.excel');
+            Route::get('/{reading}/export', [ReadingsController::class, 'export'])->middleware('can:readings.meter-readings.export')->name('export');
+            Route::get('/export/bulk', [ReadingsController::class, 'exportExcel'])->middleware('can:readings.meter-readings.export')->name('export.excel');
 
-            Route::post('/{reading}/verify', [ReadingVerificationController::class, 'verify'])->name('verify');
+            Route::post('/{reading}/verify', [ReadingVerificationController::class, 'verify'])->middleware('can:readings.meter-readings.verify')->name('verify');
            
         });
 
@@ -181,9 +189,9 @@ use Illuminate\Support\Facades\Route;
          */
         Route::prefix('unmetered')->name('unmetered.')->group(function () {
 
-            Route::get('/', [UnmeteredController::class, 'index'])->name('index');
-            Route::get('/unmetered/{unmetered}', [UnmeteredController::class, 'show'])->name('show');
-            Route::get('/export', [UnmeteredController::class, 'exportCsv'])->name('export');
+            Route::get('/', [UnmeteredController::class, 'index'])->middleware('can:readings.unmetered.view')->name('index');
+            Route::get('/unmetered/{unmetered}', [UnmeteredController::class, 'show'])->middleware('can:readings.unmetered.view')->name('show');
+            Route::get('/export', [UnmeteredController::class, 'exportCsv'])->middleware('can:readings.unmetered.view')->name('export');
 
         });
 
@@ -199,15 +207,15 @@ use Illuminate\Support\Facades\Route;
 
             // List
             Route::get('/', 'index')
-                ->name('index');
+                ->middleware('can:readings.issues.view')->name('index');
 
             // Export to Excel
             Route::get('/export', 'export')
-                ->name('export');
+                ->middleware('can:readings.issues.export')->name('export');
 
             // Update status
             Route::patch('/{customerAccountIssue}/status', 'updateStatus')
-                ->name('update-status');
+                ->middleware('can:readings.issues.update')->name('update-status');
         });
 
 
@@ -222,19 +230,19 @@ use Illuminate\Support\Facades\Route;
             ->group(function () {
                 // List
                 Route::get('/', [DistrictController::class, 'index'])
-                    ->name('index');
+                    ->middleware('can:readings.districts.view')->name('index');
 
                 // Single district dashboard
                 Route::get('/{district}', [DistrictController::class, 'show'])
-                    ->name('show');
+                    ->middleware('can:readings.districts.view')->name('show');
 
                 // CSV exports — kept before the show route is fine too, but explicit
                 // sub-paths are unambiguous either way.
                 Route::prefix('{district}/export')->name('export.')->group(function () {
-                    Route::get('/pending',          [DistrictController::class, 'exportPending'])         ->name('pending');
-                    Route::get('/field-issues',     [DistrictController::class, 'exportFieldIssues'])     ->name('field-issues');
-                    Route::get('/flagged-accounts', [DistrictController::class, 'exportFlaggedAccounts']) ->name('flagged-accounts');
-                    Route::get('/flagged-readings', [DistrictController::class, 'exportFlaggedReadings']) ->name('flagged-readings');
+                    Route::get('/pending',          [DistrictController::class, 'exportPending'])         ->middleware('can:readings.districts.view')->name('pending');
+                    Route::get('/field-issues',     [DistrictController::class, 'exportFieldIssues'])     ->middleware('can:readings.districts.view')->name('field-issues');
+                    Route::get('/flagged-accounts', [DistrictController::class, 'exportFlaggedAccounts']) ->middleware('can:readings.districts.view')->name('flagged-accounts');
+                    Route::get('/flagged-readings', [DistrictController::class, 'exportFlaggedReadings']) ->middleware('can:readings.districts.view')->name('flagged-readings');
                 });
             });
 
@@ -247,7 +255,7 @@ use Illuminate\Support\Facades\Route;
      */
     Route::prefix('management')
         ->name('management.')
-        ->middleware(['auth', 'role:ADMIN,COMMERCIAL,SUPERVISOR,IT'])
+        ->middleware(['auth', 'dashboard'])
         ->group(function () {
 
         /**
@@ -256,8 +264,8 @@ use Illuminate\Support\Facades\Route;
          * =====================================================
          */
         Route::prefix('erp')->name('erp.')->group(function () {
-            Route::get('/', [MonthlyTemplateController::class, 'index'])->name('index');
-            Route::get('/imports', [MonthlyTemplateController::class, 'showImports'])->name('imports');
+            Route::get('/', [MonthlyTemplateController::class, 'index'])->middleware('can:management.erp.view')->name('index');
+            Route::get('/imports', [MonthlyTemplateController::class, 'showImports'])->middleware('can:management.erp.view')->name('imports');
         });
 
         /**
@@ -266,20 +274,20 @@ use Illuminate\Support\Facades\Route;
          * =====================================================
          */
         Route::prefix('cycles')->name('cycles.')->group(function () {
-            Route::get('/', [CyclesController::class, 'index'])->name('index');
-            Route::get('/create', [CyclesController::class, 'create'])->name('create');
-            Route::post('/', [CyclesController::class, 'store'])->name('store');
-            Route::get('/{billingCycle}', [CyclesController::class, 'show'])->name('show');
-            Route::get('/{billingCycle}/edit', [CyclesController::class, 'edit'])->name('edit');
-            Route::put('/{billingCycle}', [CyclesController::class, 'update'])->name('update');
-            Route::delete('/{billingCycle}', [CyclesController::class, 'destroy'])->name('destroy');
+            Route::get('/', [CyclesController::class, 'index'])->middleware('can:management.cycles.view')->name('index');
+            Route::get('/create', [CyclesController::class, 'create'])->middleware('can:management.cycles.manage')->name('create');
+            Route::post('/', [CyclesController::class, 'store'])->middleware('can:management.cycles.manage')->name('store');
+            Route::get('/{billingCycle}', [CyclesController::class, 'show'])->middleware('can:management.cycles.view')->name('show');
+            Route::get('/{billingCycle}/edit', [CyclesController::class, 'edit'])->middleware('can:management.cycles.manage')->name('edit');
+            Route::put('/{billingCycle}', [CyclesController::class, 'update'])->middleware('can:management.cycles.manage')->name('update');
+            Route::delete('/{billingCycle}', [CyclesController::class, 'destroy'])->middleware('can:management.cycles.manage')->name('destroy');
             
             // Additional actions
-            Route::patch('/{billingCycle}/toggle-download', [CyclesController::class, 'toggleDownload'])->name('toggle-download');
-            Route::patch('/{billingCycle}/toggle-upload', [CyclesController::class, 'toggleUpload'])->name('toggle-upload');
-            Route::patch('/{billingCycle}/extend-deadline', [CyclesController::class, 'extendDeadline'])->name('extend-deadline');
-            Route::patch('/{billingCycle}/update-status', [CyclesController::class, 'updateStatus'])->name('update-status');
-            Route::patch('/{billingCycle}/quick-toggle', [CyclesController::class, 'quickToggle'])->name('quick-toggle');
+            Route::patch('/{billingCycle}/toggle-download', [CyclesController::class, 'toggleDownload'])->middleware('can:management.cycles.manage')->name('toggle-download');
+            Route::patch('/{billingCycle}/toggle-upload', [CyclesController::class, 'toggleUpload'])->middleware('can:management.cycles.manage')->name('toggle-upload');
+            Route::patch('/{billingCycle}/extend-deadline', [CyclesController::class, 'extendDeadline'])->middleware('can:management.cycles.manage')->name('extend-deadline');
+            Route::patch('/{billingCycle}/update-status', [CyclesController::class, 'updateStatus'])->middleware('can:management.cycles.manage')->name('update-status');
+            Route::patch('/{billingCycle}/quick-toggle', [CyclesController::class, 'quickToggle'])->middleware('can:management.cycles.manage')->name('quick-toggle');
         });
 
         /**
@@ -288,13 +296,13 @@ use Illuminate\Support\Facades\Route;
          * =====================================================
          */
         Route::prefix('zones')->name('zones.')->group(function () {
-            Route::get('/', [ZoneController::class, 'index'])->name('index');
-            Route::post('/', [ZoneController::class, 'store'])->name('store');
-            Route::put('/{zone}', [ZoneController::class, 'update'])->name('update');
-            Route::delete('/{zone}', [ZoneController::class, 'destroy'])->name('delete');
-            Route::post('/bulk-update', [ZoneController::class, 'bulkUpdate'])->name('bulk-update');
-            Route::post('/import', [ZoneController::class, 'import'])->name('import');
-            Route::get('/download-template', [ZoneController::class, 'downloadTemplate'])->name('download-template');
+            Route::get('/', [ZoneController::class, 'index'])->middleware('can:management.zones.view')->name('index');
+            Route::post('/', [ZoneController::class, 'store'])->middleware('can:management.zones.manage')->name('store');
+            Route::put('/{zone}', [ZoneController::class, 'update'])->middleware('can:management.zones.manage')->name('update');
+            Route::delete('/{zone}', [ZoneController::class, 'destroy'])->middleware('can:management.zones.delete')->name('delete');
+            Route::post('/bulk-update', [ZoneController::class, 'bulkUpdate'])->middleware('can:management.zones.manage')->name('bulk-update');
+            Route::post('/import', [ZoneController::class, 'import'])->middleware('can:management.zones.manage')->name('import');
+            Route::get('/download-template', [ZoneController::class, 'downloadTemplate'])->middleware('can:management.zones.manage')->name('download-template');
         });
 
         /**
@@ -303,7 +311,7 @@ use Illuminate\Support\Facades\Route;
          * =====================================================
          */
         Route::prefix('analytics')->name('analytics.')->group(function () {
-            Route::get('/', [AnalyticsController::class, 'index'])->name('index');
+            Route::get('/', [AnalyticsController::class, 'index'])->middleware('can:management.reports.view')->name('index');
         });
 
 
@@ -313,7 +321,7 @@ use Illuminate\Support\Facades\Route;
 
     Route::prefix('management')
         ->name('management.')
-        ->middleware(['auth', 'role:ADMIN,IT,COMMERCIAL'])
+        ->middleware(['auth', 'dashboard'])
         ->group(function () {
 
             Route::prefix('monthly-template')
@@ -321,19 +329,19 @@ use Illuminate\Support\Facades\Route;
             ->group(function () {
 
                 Route::get('/', [MonthlyTemplateController::class, 'index'])
-                    ->name('index');
+                    ->middleware('can:management.erp.view')->name('index');
 
                 Route::post('/upload', [MonthlyTemplateController::class, 'upload'])
-                    ->name('upload');
+                    ->middleware('can:management.erp.manage')->name('upload');
 
                 Route::get('/status/{process}', [MonthlyTemplateController::class, 'status'])
-                    ->name('status');
+                    ->middleware('can:management.erp.manage')->name('status');
 
                 Route::get('/download/{billingCycle}', [MonthlyTemplateController::class, 'download'])
-                    ->name('download');
+                    ->middleware('can:management.erp.manage')->name('download');
 
                 Route::get('/export/{billingCycle}', [MonthlyTemplateController::class, 'exportExcel'])
-                    ->name('export');
+                    ->middleware('can:management.erp.manage')->name('export');
 
             });
 
@@ -345,7 +353,7 @@ use Illuminate\Support\Facades\Route;
      */
     Route::prefix('systems')
         ->name('systems.')
-        ->middleware(['auth', 'role:ADMIN,IT'])
+        ->middleware(['auth', 'dashboard'])
         ->group(function () {
 
         /**
@@ -360,19 +368,19 @@ use Illuminate\Support\Facades\Route;
             ->group(function () {
                 
                 // Main listing page
-                Route::get('/', 'index')->name('index');
+                Route::get('/', 'index')->middleware('can:system.users.view')->name('index');
                 
                 // Store new user
-                Route::post('/', 'store')->name('store');
+                Route::post('/', 'store')->middleware('can:system.users.create')->name('store');
                 
                 // Update user
-                Route::put('/{user}', 'update')->name('update');
+                Route::put('/{user}', 'update')->middleware('can:system.users.edit')->name('update');
                 
                 // Toggle user status (ACTIVE/SUSPENDED)
-                Route::patch('/{user}/toggle-status', 'toggleStatus')->name('toggle-status');
+                Route::patch('/{user}/toggle-status', 'toggleStatus')->middleware('can:system.users.edit')->name('toggle-status');
                 
                 // Delete user
-                Route::delete('/{user}', 'destroy')->name('destroy');
+                Route::delete('/{user}', 'destroy')->middleware('can:system.users.delete')->name('destroy');
             });
 
 
@@ -384,11 +392,11 @@ use Illuminate\Support\Facades\Route;
          * =====================================================
          */
         Route::prefix('mrc')->name('mrc.')->group(function () {
-            Route::get('/', [MeterReadingCodeController::class, 'index'])->name('index');
-            Route::post('/', [MeterReadingCodeController::class, 'store']);
-            Route::put('/{meterReadingCode}', [MeterReadingCodeController::class, 'update']);
-            Route::delete('/{meterReadingCode}', [MeterReadingCodeController::class, 'destroy']);
-            Route::post('/bulk-update', [MeterReadingCodeController::class, 'bulkUpdate']);
+            Route::get('/', [MeterReadingCodeController::class, 'index'])->middleware('can:system.mrc.view')->name('index');
+            Route::post('/', [MeterReadingCodeController::class, 'store'])->middleware('can:system.mrc.manage');
+            Route::put('/{meterReadingCode}', [MeterReadingCodeController::class, 'update'])->middleware('can:system.mrc.manage');
+            Route::delete('/{meterReadingCode}', [MeterReadingCodeController::class, 'destroy'])->middleware('can:system.mrc.delete');
+            Route::post('/bulk-update', [MeterReadingCodeController::class, 'bulkUpdate'])->middleware('can:system.mrc.manage');
         });
 
         /**
@@ -407,11 +415,11 @@ use Illuminate\Support\Facades\Route;
          * =====================================================
          */
         Route::prefix('devices')->name('devices.')->group(function () {
-            Route::get('/', [DeviceController::class, 'index'])->name('index');
-            Route::post('/', [DeviceController::class, 'store']);
-            Route::put('/{device}', [DeviceController::class, 'update']);
-            Route::delete('/{device}', [DeviceController::class, 'destroy']);
-            Route::post('/bulk-update', [DeviceController::class, 'bulkUpdate']);
+            Route::get('/', [DeviceController::class, 'index'])->middleware('can:system.devices.view')->name('index');
+            Route::post('/', [DeviceController::class, 'store'])->middleware('can:system.devices.manage');
+            Route::put('/{device}', [DeviceController::class, 'update'])->middleware('can:system.devices.manage');
+            Route::delete('/{device}', [DeviceController::class, 'destroy'])->middleware('can:system.devices.manage');
+            Route::post('/bulk-update', [DeviceController::class, 'bulkUpdate'])->middleware('can:system.devices.manage');
         });
 
         /**
@@ -421,18 +429,18 @@ use Illuminate\Support\Facades\Route;
          */
         Route::prefix('flags')->name('flags.')->group(function () {
            // Flag routes
-            Route::get('/', [FlagController::class, 'index'])->name('index');
-            Route::post('/', [FlagController::class, 'store'])->name('store');
-            Route::put('/{flag}', [FlagController::class, 'update'])->name('update');
-            Route::delete('/{flag}', [FlagController::class, 'destroy'])->name('destroy');
-            Route::post('/bulk-update', [FlagController::class, 'bulkUpdate'])->name('bulk-update');
+            Route::get('/', [FlagController::class, 'index'])->middleware('can:system.flags.view')->name('index');
+            Route::post('/', [FlagController::class, 'store'])->middleware('can:system.flags.manage')->name('store');
+            Route::put('/{flag}', [FlagController::class, 'update'])->middleware('can:system.flags.manage')->name('update');
+            Route::delete('/{flag}', [FlagController::class, 'destroy'])->middleware('can:system.flags.manage')->name('destroy');
+            Route::post('/bulk-update', [FlagController::class, 'bulkUpdate'])->middleware('can:system.flags.manage')->name('bulk-update');
 
-            Route::post('/run-evaluation', [FlagController::class, 'runEvaluation'])->name('evaluate');
+            Route::post('/run-evaluation', [FlagController::class, 'runEvaluation'])->middleware('can:system.flags.manage')->name('evaluate');
 
             // Flag Rule routes
-            Route::post('/rules', [FlagController::class, 'storeRule'])->name('rule.store');
-            Route::put('/rules/{flagRule}', [FlagController::class, 'updateRule'])->name('rule.update');
-            Route::delete('/rules/{flagRule}', [FlagController::class, 'destroyRule'])->name('rule.destroy');
+            Route::post('/rules', [FlagController::class, 'storeRule'])->middleware('can:system.flags.manage')->name('rule.store');
+            Route::put('/rules/{flagRule}', [FlagController::class, 'updateRule'])->middleware('can:system.flags.manage')->name('rule.update');
+            Route::delete('/rules/{flagRule}', [FlagController::class, 'destroyRule'])->middleware('can:system.flags.manage')->name('rule.destroy');
 
         });
 
@@ -443,14 +451,33 @@ use Illuminate\Support\Facades\Route;
          * =====================================================
          */
         
+        /**
+         * ROLES & PERMISSIONS, MENU (system.roles.manage; ADMIN always holds it)
+         */
+        Route::prefix('roles')->name('roles.')->middleware('can:system.roles.manage')->group(function () {
+            Route::get('/', [RoleController::class, 'index'])->name('index');
+            Route::post('/', [RoleController::class, 'store'])->name('store');
+            Route::get('/{role}', [RoleController::class, 'edit'])->name('edit');
+            Route::put('/{role}', [RoleController::class, 'update'])->name('update');
+            Route::put('/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('permissions');
+            Route::delete('/{role}', [RoleController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('menu')->name('menu.')->middleware('can:system.roles.manage')->group(function () {
+            Route::get('/', [MenuController::class, 'index'])->name('index');
+            Route::post('/groups', [MenuController::class, 'storeGroup'])->name('groups.store');
+            Route::put('/{menuItem}', [MenuController::class, 'update'])->name('update');
+            Route::delete('/{menuItem}', [MenuController::class, 'destroy'])->name('destroy');
+        });
+
         Route::prefix('balance-sync')->name('balance-sync.')->group(function () {
-            Route::post('/trigger', [BalanceSyncController::class, 'trigger'])->name('trigger');
-            Route::post('/check-now', [BalanceSyncController::class, 'checkNow'])->name('check-now');
-            Route::get('/', [BalanceSyncController::class, 'index'])->name('index');
-            Route::get('/{run}', [BalanceSyncController::class, 'show'])->name('show');
-            Route::get('/{run}/export', [BalanceSyncController::class, 'export'])->name('export');
-            Route::post('/{run}/pause', [BalanceSyncController::class, 'pause'])->name('pause');
-            Route::post('/{run}/resume', [BalanceSyncController::class, 'resume'])->name('resume');
+            Route::post('/trigger', [BalanceSyncController::class, 'trigger'])->middleware('can:system.balance-sync.manage')->name('trigger');
+            Route::post('/check-now', [BalanceSyncController::class, 'checkNow'])->middleware('can:system.balance-sync.manage')->name('check-now');
+            Route::get('/', [BalanceSyncController::class, 'index'])->middleware('can:system.balance-sync.view')->name('index');
+            Route::get('/{run}', [BalanceSyncController::class, 'show'])->middleware('can:system.balance-sync.view')->name('show');
+            Route::get('/{run}/export', [BalanceSyncController::class, 'export'])->middleware('can:system.balance-sync.view')->name('export');
+            Route::post('/{run}/pause', [BalanceSyncController::class, 'pause'])->middleware('can:system.balance-sync.manage')->name('pause');
+            Route::post('/{run}/resume', [BalanceSyncController::class, 'resume'])->middleware('can:system.balance-sync.manage')->name('resume');
         });
 
 

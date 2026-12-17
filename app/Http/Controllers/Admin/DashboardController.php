@@ -39,7 +39,7 @@ class DashboardController extends Controller
     | District Scoping Helpers
     |--------------------------------------------------------------------------
     |
-    | A SUPERVISOR is restricted to a single district (auth()->user()->district).
+    | A district-scoped user (role setting, SUPERVISOR by default) is restricted to a single district (auth()->user()->district).
     | A district can contain multiple zones (zones.district = district->name,
     | compared case-insensitively). Every other resource is scoped down to that
     | set of zone IDs:
@@ -62,7 +62,7 @@ class DashboardController extends Controller
     |     (App\Models\CustomerAccount / App\Models\Reading) — confirm if you
     |     use morph map aliases.
     |
-    | Non-SUPERVISOR roles (e.g. ADMIN) get no scoping at all — every helper
+    | Other roles (e.g. ADMIN) get no scoping at all — every helper
     | below returns null in that case, and every query below is written to
     | skip its whereIn/whereHas clause when the scope is null.
     |
@@ -76,7 +76,7 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        if (!$user || $user->role !== 'SUPERVISOR' || !$user->district) {
+        if (!$user || !$user->isDistrictScoped()) {
             return null;
         }
 
@@ -457,6 +457,8 @@ class DashboardController extends Controller
         ];
         $readings = collect();
         $accountPendingList = collect();
+        // Stays 0 when there is no active cycle.
+        $totalAssigned = 0;
 
         $filter = request('q', 'flagged');
 

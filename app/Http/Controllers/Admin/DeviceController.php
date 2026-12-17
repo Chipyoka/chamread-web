@@ -26,11 +26,6 @@ class DeviceController extends Controller
      */
     public function store(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -72,11 +67,6 @@ class DeviceController extends Controller
      */
     public function update(Request $request, Device $device)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
@@ -118,11 +108,6 @@ class DeviceController extends Controller
      */
     public function destroy(Device $device)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $device->delete();
         return response()->json(['message' => 'Device deleted successfully']);
@@ -133,11 +118,6 @@ class DeviceController extends Controller
      */
     public function bulkUpdate(Request $request)
     {
-        if (!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])) {
-            return response()->json([
-                'error' => 'Insufficient permissions.'
-            ], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'updates' => 'required|array',

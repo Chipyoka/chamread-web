@@ -234,10 +234,11 @@ test('the run screen filters items by status', function () {
         ->assertDontSee('GOOD1');
 });
 
-test('only ADMIN and IT can open the screens', function () {
+test('only roles with system.balance-sync.view (ADMIN and IT by default) can open the screens', function () {
+    // A missing permission shows the 403 page; the user stays signed in.
     $this->actingAs(screenUser('SUPERVISOR'))
         ->get(route('systems.balance-sync.index'))
-        ->assertRedirect(route('login'));
+        ->assertForbidden();
 });
 
 test('the zone accounts download includes balance and checked_at', function () {

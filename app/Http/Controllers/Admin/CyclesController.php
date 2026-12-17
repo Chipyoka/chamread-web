@@ -103,10 +103,6 @@ class CyclesController extends Controller
             'status' => ['required', Rule::in(['pending', 'active', 'locked', 'closed'])],
         ]);
 
-        if(!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])){
-            return redirect()->back()
-            ->with('error', 'Insufficient permissions.');
-        };
 
         $billingCycle->update($validated);
 
@@ -143,10 +139,6 @@ class CyclesController extends Controller
      */
     public function toggleDownload(BillingCycle $billingCycle)
     {
-         if(!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])){
-            return redirect()->back()
-            ->with('error', 'Insufficient permissions.');
-        };
 
         $billingCycle->update([
             'can_download' => !$billingCycle->can_download
@@ -166,10 +158,6 @@ class CyclesController extends Controller
      */
     public function toggleUpload(BillingCycle $billingCycle)
     {
-         if(!in_array(Auth::user()->role, ['ADMIN', 'COMMERCIAL', 'IT'])){
-            return redirect()->back()
-            ->with('error', 'Insufficient permissions.');
-        };
 
         $billingCycle->update([
             'can_upload' => !$billingCycle->can_upload

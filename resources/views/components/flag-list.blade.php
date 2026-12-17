@@ -270,7 +270,7 @@
             });
 
             // Add new flag
-            document.getElementById('addNewFlag').addEventListener('click', function() {
+            document.getElementById('addNewFlag')?.addEventListener('click', function() {
                 const tbody = document.getElementById('flagsTableBody');
                 const newRow = document.createElement('tr');
                 newRow.className = 'hover:bg-gray-50 transition-colors bg-gray-50';
@@ -375,7 +375,7 @@
             });
 
             // Save all flags
-            document.getElementById('saveAllFlags').addEventListener('click', function() {
+            document.getElementById('saveAllFlags')?.addEventListener('click', function() {
                 const rows = document.querySelectorAll('#flagsTableBody tr[data-id]');
                 const updates = [];
 

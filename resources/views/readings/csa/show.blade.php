@@ -65,11 +65,13 @@
                         View Accounts
                     </x-button>
 
+                    @can('readings.csas.assign')
                     <x-button variant="outline" type="button" icon="map-pin" x-on:click="$dispatch('open-modal', 'assign-csa')">
                         Assign
                     </x-button>
+                    @endcan
 
-                    @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
+                    @can('readings.csas.delete')
                         <form action="{{ route('readings.csas.destroy', $csa) }}" method="POST" data-confirm="Delete this CSA? This cannot be undone." data-confirm-title="Delete CSA" data-confirm-button="Delete" data-confirm-variant="danger">
                             @csrf
                             @method('DELETE')
@@ -77,7 +79,7 @@
                                 Delete
                             </x-button>
                         </form>
-                    @endif
+                    @endcan
                 </div>
 
                 <x-button variant="secondary" href="{{ route('readings.csas.index') }}" icon="arrow-left">

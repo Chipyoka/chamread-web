@@ -6,7 +6,8 @@ use App\Models\CsaAssignment;
 use App\Models\Zone;
 
 /**
- * Limits what a SUPERVISOR can see and change to their own district.
+ * Limits what a district-scoped user (role setting; SUPERVISOR by default)
+ * can see and change to their own district.
  *
  * A supervisor is restricted to the zones whose `zones.district` matches
  * auth()->user()->district (case-insensitive). Every other role, and a
@@ -27,7 +28,7 @@ trait ScopesToSupervisorDistrict
     {
         $user = auth()->user();
 
-        if (!$user || $user->role !== 'SUPERVISOR' || !$user->district) {
+        if (!$user || !$user->isDistrictScoped()) {
             return null;
         }
 

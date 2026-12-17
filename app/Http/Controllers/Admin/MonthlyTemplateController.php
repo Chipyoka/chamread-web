@@ -24,17 +24,11 @@ use Throwable;
  * background by ProcessMonthlyTemplateJob), import progress and history,
  * and per-cycle template and reading exports.
  *
- * Uploads and exports are limited to the roles in MANAGE_ROLES.
+ * Uploads, import status and exports need management.erp.manage (also
+ * enforced on the routes); viewing needs management.erp.view.
  */
 class MonthlyTemplateController extends Controller
 {
-    /**
-     * Roles allowed to upload templates and export files.
-     *
-     * @var list<string>
-     */
-    protected const MANAGE_ROLES = ['ADMIN', 'COMMERCIAL', 'IT'];
-
     /**
      * Imports listed per page on the import history page.
      */
@@ -212,11 +206,11 @@ class MonthlyTemplateController extends Controller
      */
     protected function canManage(Request $request): bool
     {
-        return in_array($request->user()?->role, self::MANAGE_ROLES, true);
+        return (bool) $request->user()?->can('management.erp.manage');
     }
 
     /**
-     * Response for users without the required role.
+     * Response for users without the permission.
      */
     protected function denied(): RedirectResponse
     {
@@ -241,4 +235,4 @@ class MonthlyTemplateController extends Controller
     }
 }
 
-// TODO: Replace canManage() with a Gate or policy (for example `manage-erp`) applied as route middleware, and use it to restrict status() to users who may view imports.
+// TODO: None
