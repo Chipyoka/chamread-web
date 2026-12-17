@@ -7,6 +7,7 @@ use App\Models\Reading;
 use App\Models\ReadingReread;
 use App\Models\MeterReadingCode;
 use App\Models\BillingCycle;
+use App\Models\CustomerAccount;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -1034,6 +1035,9 @@ class ReadingsController extends Controller
             'longitude'          => 'nullable|numeric',
             'reading_time'       => 'required|date',
             'photo'              => 'nullable|image|max:8192', // 8MB ceiling
+            // Sent by mobile 2.1.15+ when the CSA records the meter number of an
+            // account that has none on record; saved as a pending new_meter_number.
+            'meter_number'       => 'nullable|string|max:255',
         ]);
 
         $readingTime = $this->resolveReadingTime($validated['reading_time']);
@@ -1156,6 +1160,8 @@ class ReadingsController extends Controller
                 'synced_at'              => now(),
             ]);
 
+            $this->recordFieldMeterNumber((int) $validated['account_id'], $validated['meter_number'] ?? null);
+
             DB::commit();
 
             Log::info('Reading synced successfully', [
@@ -1189,4 +1195,45 @@ class ReadingsController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Store a meter number captured in the field as the account's pending
+     * new_meter_number, for the office to confirm (it appears in the accounts
+     * "new meter number" export). meter_number itself is left to the ERP.
+     *
+     * Ignored when blank or identical to the meter number on record. A later
+     * capture replaces an earlier pending value. Runs inside the reading's
+     * transaction, so a failed upload saves neither.
+     *
+     * @param  int  $accountId  customer_accounts.id of the uploaded reading.
+     * @param  string|null  $meterNumber  Value sent by the app, if any.
+     */
+    private function recordFieldMeterNumber(int $accountId, ?string $meterNumber): void
+    {
+        $meterNumber = trim((string) $meterNumber);
+
+        if ($meterNumber === '') {
+            return;
+        }
+
+        $account = CustomerAccount::find($accountId);
+
+        if (! $account || strcasecmp((string) $account->meter_number, $meterNumber) === 0) {
+            return;
+        }
+
+        $previous = $account->new_meter_number;
+
+        $account->update(['new_meter_number' => $meterNumber]);
+
+        Log::info('Field meter number recorded', [
+            'csa_id'                    => auth()->id(),
+            'account_number'            => $account->account_number,
+            'meter_number'              => $account->meter_number,
+            'new_meter_number'          => $meterNumber,
+            'replaced_new_meter_number' => $previous,
+        ]);
+    }
 }
+
+// TODO: None

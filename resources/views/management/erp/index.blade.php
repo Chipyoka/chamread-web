@@ -290,6 +290,7 @@
                                     <a
                                         href="{{ route('management.monthly-template.export', $cycle) }}"
                                         class="btn-action btn-action-view"
+                                        title="All accounts; accounts without a reading in this cycle are exported with code 28 Reading Not Picked. The count is readings captured."
                                     >
                                         <i data-lucide="download" class="w-4 h-4 mr-2"></i>
                                         Export Readings

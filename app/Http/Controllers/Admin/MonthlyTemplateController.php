@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\MeterReadingsExport;
+use App\Exports\CycleMeterReadingFileExport;
 use App\Exports\MonthlyTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Jobs\ProcessMonthlyTemplateJob;
@@ -182,7 +182,9 @@ class MonthlyTemplateController extends Controller
     }
 
     /**
-     * Export the meter readings captured in a closed billing cycle.
+     * Export the ERP meter reading file of a closed billing cycle: every
+     * customer account, with its reading or unmetered capture in the cycle,
+     * or code 28 "Reading Not Picked" when nothing was captured.
      *
      * @param  Request       $request       Current request, used for authorization.
      * @param  BillingCycle  $billingCycle  Cycle to export; must be closed.
@@ -198,7 +200,7 @@ class MonthlyTemplateController extends Controller
         }
 
         return Excel::download(
-            new MeterReadingsExport($billingCycle->id),
+            new CycleMeterReadingFileExport($billingCycle),
             $this->exportFileName('meter_readings', $billingCycle)
         );
     }
