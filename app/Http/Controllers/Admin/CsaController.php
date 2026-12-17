@@ -23,6 +23,12 @@ use App\Services\AuditLogService;
 
 class CsaController extends Controller
 {
+    /**
+     * Billing cycle statuses that may still receive CSA assignments.
+     * Locked and closed cycles are frozen.
+     */
+    private const ASSIGNABLE_CYCLE_STATUSES = ['pending', 'active'];
+
     protected $auditLog;
 
     public function __construct(AuditLogService $auditLog)
@@ -305,7 +311,7 @@ class CsaController extends Controller
             ->when($zoneIds !== null, fn($q) => $q->whereIn('id', $zoneIds))
             ->get();
             
-        $cycles = BillingCycle::latest()->get();
+        $cycles = BillingCycle::whereIn('status', self::ASSIGNABLE_CYCLE_STATUSES)->latest()->get();
 
         $assignments = CsaAssignment::where('csa_id', $csa->id)
             ->latest()
@@ -416,7 +422,7 @@ class CsaController extends Controller
         // model/migration (same assumption made in the other controllers).
         $dmas = Dma::when($zoneIds !== null, fn($q) => $q->whereIn('zone_id', $zoneIds))->get();
 
-        $cycles = BillingCycle::latest()->get();
+        $cycles = BillingCycle::whereIn('status', self::ASSIGNABLE_CYCLE_STATUSES)->latest()->get();
 
         $assignments = $csa->assignments()
             ->with(['zone', 'dma', 'billingCycle'])
@@ -452,13 +458,19 @@ class CsaController extends Controller
                 // zone by editing the form before submitting.
                 $zoneIds !== null ? Rule::in($zoneIds) : 'nullable',
             ],
-            'billing_cycle_id' => 'required|exists:billing_cycles,id',
+            'billing_cycle_id' => [
+                'required',
+                Rule::exists('billing_cycles', 'id')
+                    ->whereIn('status', self::ASSIGNABLE_CYCLE_STATUSES),
+            ],
             'device_id' => 'nullable|exists:devices,id',
-   
+
             'assignment_type' => 'nullable|in:primary,secondary',
             'covered_csa_id' => 'nullable|exists:users,id',
             'covering_reason' => 'nullable|string|max:255',
             'end_at' => 'nullable|date|after_or_equal:now',
+        ], [
+            'billing_cycle_id.exists' => 'Assignments can only be made to a pending or active billing cycle.',
         ]);
 
 
@@ -472,16 +484,6 @@ class CsaController extends Controller
             ->with('Error', 'Target is too high.');
         }
 
-        // validate assignment 
-        $existingAssignment = CsaAssignment::where('billing_cycle_id', $data['billing_cycle_id'])
-            ->where('zone_id', $data['zone_id'])
-            ->first();
-
-        if ($existingAssignment) {
-            return redirect()->back()
-            ->with('warning', 'Zone already taken.');
-        }
-
         // $existingUser = User::where('device_id', $data['device_id'])->first();
 
         // if ($existingUser) {
@@ -489,47 +491,78 @@ class CsaController extends Controller
         //     ->with('warning', 'Device already taken.');
         // }
 
-        // Attempt to find existing assignment for the CSA + zone + cycle + type
-        $existing = CsaAssignment::where([
-            'csa_id' => $csa->id,
-            'zone_id' => $data['zone_id'],
-            'billing_cycle_id' => $data['billing_cycle_id'],
-        ])->first();
+        /*
+         * The "one CSA per zone per cycle" check and the write must be atomic:
+         * the table's unique index includes csa_id, so it does not stop two
+         * CSAs being saved into the same zone by concurrent requests. Locking
+         * the billing cycle row serialises all assignment writes for that
+         * cycle until the transaction commits.
+         *
+         * Returns null when another CSA already holds the zone, otherwise
+         * [saved assignment, its attributes before the save or null if new].
+         */
+        $result = DB::transaction(function () use ($csa, $data, $target) {
+            BillingCycle::whereKey($data['billing_cycle_id'])->lockForUpdate()->first();
 
-        $before = $existing ? $existing->toArray() : null;
+            // The CSA's own row is excluded so that re-submitting the form
+            // updates their assignment instead of reporting the zone as taken.
+            $zoneTaken = CsaAssignment::where('billing_cycle_id', $data['billing_cycle_id'])
+                ->where('zone_id', $data['zone_id'])
+                ->where('csa_id', '!=', $csa->id)
+                ->exists();
 
-        // Deactivate any previous active assignment for this CSA + zone
-        CsaAssignment::where('csa_id', $csa->id)
-            ->where('zone_id', $data['zone_id'])
-            ->where('status', 'active')
-            ->where('billing_cycle_id', '!=', $data['billing_cycle_id'])
-            ->update([
-                'status' => 'inactive',
-                'end_at' => now(),
-            ]);
+            if ($zoneTaken) {
+                return null;
+            }
 
-        // Upsert the assignment
-        $assignment = CsaAssignment::updateOrCreate(
-            [
+            $existing = CsaAssignment::where([
                 'csa_id' => $csa->id,
                 'zone_id' => $data['zone_id'],
                 'billing_cycle_id' => $data['billing_cycle_id'],
-            ],
-            [
-                'target' => $target,
-                'status' => 'active',
-                'assigned_at' => now(),
-                'end_at' => $data['end_at'] ?? null,
-                'covered_csa_id' => $data['covered_csa_id'] ?? null,
-                'covering_reason' => $data['covering_reason'] ?? null,
-            ]
-        );
+            ])->first();
+
+            $before = $existing ? $existing->toArray() : null;
+
+            // Deactivate any previous active assignment for this CSA + zone
+            CsaAssignment::where('csa_id', $csa->id)
+                ->where('zone_id', $data['zone_id'])
+                ->where('status', 'active')
+                ->where('billing_cycle_id', '!=', $data['billing_cycle_id'])
+                ->update([
+                    'status' => 'inactive',
+                    'end_at' => now(),
+                ]);
+
+            $assignment = CsaAssignment::updateOrCreate(
+                [
+                    'csa_id' => $csa->id,
+                    'zone_id' => $data['zone_id'],
+                    'billing_cycle_id' => $data['billing_cycle_id'],
+                ],
+                [
+                    'target' => $target,
+                    'status' => 'active',
+                    'assigned_at' => now(),
+                    'end_at' => $data['end_at'] ?? null,
+                    'covered_csa_id' => $data['covered_csa_id'] ?? null,
+                    'covering_reason' => $data['covering_reason'] ?? null,
+                ]
+            );
+
+            return [$assignment->refresh(), $before];
+        });
+
+        if ($result === null) {
+            return redirect()->back()
+                ->with('warning', 'Zone already taken.');
+        }
+
+        [$assignment, $before] = $result;
 
         // User::where('id', $csa->id)->update([
         //     'device_id' => $data['device_id'],
         // ]);
 
-        $assignment->refresh();
         $after = $assignment->toArray();
 
         // Compute changes for audit
