@@ -20,76 +20,24 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 use App\Services\AuditLogService;
+use App\Services\CsaAssignmentService;
+use App\Exceptions\CsaAssignmentConflictException;
+use App\Http\Controllers\Concerns\ScopesToSupervisorDistrict;
 
 class CsaController extends Controller
 {
-    /**
-     * Billing cycle statuses that may still receive CSA assignments.
-     * Locked and closed cycles are frozen.
-     */
-    private const ASSIGNABLE_CYCLE_STATUSES = ['pending', 'active'];
+    // Single-CSA actions apply the district scope through ensureCSA(), which
+    // 404s rather than 403s so a supervisor cannot tell "wrong district" from
+    // "does not exist".
+    use ScopesToSupervisorDistrict;
 
     protected $auditLog;
 
-    public function __construct(AuditLogService $auditLog)
-    {
+    public function __construct(
+        AuditLogService $auditLog,
+        private CsaAssignmentService $assignmentService,
+    ) {
         $this->auditLog = $auditLog;
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | District Scoping Helpers
-    |--------------------------------------------------------------------------
-    |
-    | Same convention as the other Admin controllers: a SUPERVISOR is
-    | restricted to the zone(s) under auth()->user()->district (case-
-    | insensitive match against zones.district). Every other role gets
-    | null => unrestricted.
-    |
-    | A CSA (User) has no zone/district of its own — it is only ever tied to
-    | a zone through a CsaAssignment. "This CSA is in my district" therefore
-    | means "this CSA has (or has ever had) a CsaAssignment in one of my
-    | district's zones" — the same $csaIds convention already used in
-    | DashboardController. Single-CSA actions run that check through
-    | ensureCSA(), which now also 404s (not 403) when the CSA is out of
-    | scope, matching the existing role check below it: a supervisor
-    | shouldn't be able to tell "wrong district" from "doesn't exist".
-    |
-    */
-
-    /**
-     * Zone IDs the current user is allowed to see.
-     * null = unrestricted (non-supervisor / no district set).
-     */
-    private function scopedZoneIds(): ?array
-    {
-        $user = auth()->user();
-
-        if (!$user || $user->role !== 'SUPERVISOR' || !$user->district) {
-            return null;
-        }
-
-        $districtName = strtolower($user->district->name);
-
-        return Zone::whereRaw('LOWER(district) = ?', [$districtName])
-            ->pluck('id')
-            ->toArray();
-    }
-
-    /**
-     * CSA (user) IDs who have ever been assigned to a zone in $zoneIds.
-     * null in => null out (unrestricted).
-     */
-    private function scopedCsaIds(?array $zoneIds): ?array
-    {
-        if ($zoneIds === null) {
-            return null;
-        }
-
-        return CsaAssignment::whereIn('zone_id', $zoneIds)
-            ->distinct()
-            ->pluck('csa_id')
-            ->toArray();
     }
 
 
@@ -311,7 +259,7 @@ class CsaController extends Controller
             ->when($zoneIds !== null, fn($q) => $q->whereIn('id', $zoneIds))
             ->get();
             
-        $cycles = BillingCycle::whereIn('status', self::ASSIGNABLE_CYCLE_STATUSES)->latest()->get();
+        $cycles = BillingCycle::whereIn('status', BillingCycle::ASSIGNABLE_STATUSES)->latest()->get();
 
         $assignments = CsaAssignment::where('csa_id', $csa->id)
             ->latest()
@@ -422,7 +370,7 @@ class CsaController extends Controller
         // model/migration (same assumption made in the other controllers).
         $dmas = Dma::when($zoneIds !== null, fn($q) => $q->whereIn('zone_id', $zoneIds))->get();
 
-        $cycles = BillingCycle::whereIn('status', self::ASSIGNABLE_CYCLE_STATUSES)->latest()->get();
+        $cycles = BillingCycle::whereIn('status', BillingCycle::ASSIGNABLE_STATUSES)->latest()->get();
 
         $assignments = $csa->assignments()
             ->with(['zone', 'dma', 'billingCycle'])
@@ -461,7 +409,7 @@ class CsaController extends Controller
             'billing_cycle_id' => [
                 'required',
                 Rule::exists('billing_cycles', 'id')
-                    ->whereIn('status', self::ASSIGNABLE_CYCLE_STATUSES),
+                    ->whereIn('status', BillingCycle::ASSIGNABLE_STATUSES),
             ],
             'device_id' => 'nullable|exists:devices,id',
 
@@ -474,16 +422,6 @@ class CsaController extends Controller
         ]);
 
 
-        // validate target
-        $customerCount = CustomerAccount::where('zone_id', $data['zone_id'])->count();
-
-        $target = $customerCount;
-
-        if ($target > $customerCount) {
-              return redirect()->back()
-            ->with('Error', 'Target is too high.');
-        }
-
         // $existingUser = User::where('device_id', $data['device_id'])->first();
 
         // if ($existingUser) {
@@ -491,93 +429,21 @@ class CsaController extends Controller
         //     ->with('warning', 'Device already taken.');
         // }
 
-        /*
-         * The "one CSA per zone per cycle" check and the write must be atomic:
-         * the table's unique index includes csa_id, so it does not stop two
-         * CSAs being saved into the same zone by concurrent requests. Locking
-         * the billing cycle row serialises all assignment writes for that
-         * cycle until the transaction commits.
-         *
-         * Returns null when another CSA already holds the zone, otherwise
-         * [saved assignment, its attributes before the save or null if new].
-         */
-        $result = DB::transaction(function () use ($csa, $data, $target) {
-            BillingCycle::whereKey($data['billing_cycle_id'])->lockForUpdate()->first();
-
-            // The CSA's own row is excluded so that re-submitting the form
-            // updates their assignment instead of reporting the zone as taken.
-            $zoneTaken = CsaAssignment::where('billing_cycle_id', $data['billing_cycle_id'])
-                ->where('zone_id', $data['zone_id'])
-                ->where('csa_id', '!=', $csa->id)
-                ->exists();
-
-            if ($zoneTaken) {
-                return null;
-            }
-
-            $existing = CsaAssignment::where([
-                'csa_id' => $csa->id,
-                'zone_id' => $data['zone_id'],
-                'billing_cycle_id' => $data['billing_cycle_id'],
-            ])->first();
-
-            $before = $existing ? $existing->toArray() : null;
-
-            // Deactivate any previous active assignment for this CSA + zone
-            CsaAssignment::where('csa_id', $csa->id)
-                ->where('zone_id', $data['zone_id'])
-                ->where('status', 'active')
-                ->where('billing_cycle_id', '!=', $data['billing_cycle_id'])
-                ->update([
-                    'status' => 'inactive',
-                    'end_at' => now(),
-                ]);
-
-            $assignment = CsaAssignment::updateOrCreate(
-                [
-                    'csa_id' => $csa->id,
-                    'zone_id' => $data['zone_id'],
-                    'billing_cycle_id' => $data['billing_cycle_id'],
-                ],
-                [
-                    'target' => $target,
-                    'status' => 'active',
-                    'assigned_at' => now(),
-                    'end_at' => $data['end_at'] ?? null,
-                    'covered_csa_id' => $data['covered_csa_id'] ?? null,
-                    'covering_reason' => $data['covering_reason'] ?? null,
-                ]
+        try {
+            $this->assignmentService->assign(
+                csa: $csa,
+                zoneId: (int) $data['zone_id'],
+                billingCycleId: (int) $data['billing_cycle_id'],
+                attributes: $data,
+                auditContext: ['device' => $data['device_id'] ?? null],
             );
-
-            return [$assignment->refresh(), $before];
-        });
-
-        if ($result === null) {
-            return redirect()->back()
-                ->with('warning', 'Zone already taken.');
+        } catch (CsaAssignmentConflictException $e) {
+            return redirect()->back()->with('warning', $e->getMessage());
         }
-
-        [$assignment, $before] = $result;
 
         // User::where('id', $csa->id)->update([
         //     'device_id' => $data['device_id'],
         // ]);
-
-        $after = $assignment->toArray();
-
-        // Compute changes for audit
-        $changes = $before ? array_diff_assoc($after, $before) : $after;
-
-        // Audit log
-        $this->auditLog->log('ASSIGN', 'CSA assignment saved', [
-            'csa_id' => $csa->id,
-            'assignment_id' => $assignment->id,
-            'operation' => $before ? 'updated' : 'created',
-            'changes' => $changes,
-            'before' => $before,
-            'after' => $after,
-            'device' => $data['device_id'],
-        ]);
 
         return redirect()
             ->route('readings.csas.show', $csa->id)

@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class BillingCycle extends Model
 {
+    /**
+     * Statuses in which a cycle still accepts CSA assignments.
+     * Locked and closed cycles are frozen.
+     */
+    public const ASSIGNABLE_STATUSES = ['pending', 'active'];
+
     protected $casts = [
         'start_date' => 'datetime',
         'end_date' => 'datetime',

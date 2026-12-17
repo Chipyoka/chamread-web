@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\ReadingsController;
 use App\Http\Controllers\Admin\CsaController;
+use App\Http\Controllers\Admin\CsaBulkAssignmentController;
 use App\Http\Controllers\Admin\ERPController;
 use App\Http\Controllers\Admin\CyclesController;
 use App\Http\Controllers\Admin\UtilityController;
@@ -93,6 +94,10 @@ use Illuminate\Support\Facades\Route;
             Route::get('/', [CsaController::class, 'index'])->name('index');
             Route::get('/create', [CsaController::class, 'create'])->name('create');
             Route::post('/', [CsaController::class, 'store'])->name('store');
+
+            // Registered before /{csa} so "bulk-assign" is not taken as a CSA id.
+            Route::get('/bulk-assign', [CsaBulkAssignmentController::class, 'index'])->name('bulk-assign.index');
+            Route::post('/bulk-assign', [CsaBulkAssignmentController::class, 'store'])->name('bulk-assign.store');
 
             Route::get('/{csa}', [CsaController::class, 'show'])->name('show');
             Route::get('/{csa}/edit', [CsaController::class, 'edit'])->name('edit');

@@ -26,6 +26,15 @@
         </div>
 
 
+        <div class="flex items-center gap-2">
+        <a
+            href="{{ route('readings.csas.bulk-assign.index') }}"
+            class="inline-flex items-center px-3 py-2.5 border border-primary text-primary text-xs font-medium rounded-md hover:bg-primary/10 transition"
+        >
+            <i data-lucide="layers" class="w-4 h-4 mr-2"></i>
+            Bulk Assign
+        </a>
+
         @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
 
             <button
@@ -41,6 +50,7 @@
             </button>
 
         @endif
+        </div>
 
 
     </div>
