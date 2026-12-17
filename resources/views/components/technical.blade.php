@@ -1,16 +1,16 @@
 <div x-data="reReadForm()" class="max-w-7xl mx-auto sm:px-6 lg:px-4 text-gray-500 space-y-6">
 
     <!-- Top card row  -->
-    <div class=" bg-white border rounded-md border-gray-200  px-6 py-4">
+    <div class="card">
         <div class="text-gray-500 mb-6">
             <p class="text-gray-400 text-xs uppercase my-2">technical cases metrics</p>
         </div>
 
         <!-- METRIC CARDS -->
-        <div class=" grid grid-cols-3 gap-x-4 gap-y-8">
+        <div class=" grid grid-cols-3 gap-4">
 
             <!-- card total cases -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-primary rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+            <div class="stat-card hover-sweep border-primary cursor-default">
                 <div class="">
                     <h2 class="text-3xl font-bold text-primary">{{ $totalTechnicalCases ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Total Cases Reported</p>
@@ -21,7 +21,7 @@
             </div>
 
             <!-- card pending -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+            <div class="stat-card hover-sweep border-amber-400 cursor-default">
                 <div class="">
                     <h2 class="text-3xl font-bold text-amber-400">{{ $pendingResolves ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Cases Pending</p>
@@ -32,7 +32,7 @@
             </div>
 
             <!-- card resolved -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-green-400 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+            <div class="stat-card hover-sweep border-green-400 cursor-default">
                 <div class="">
                     <h2 class="text-3xl font-bold text-green-400">{{ $resolvedCases ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Cases Resolved</p>
@@ -45,10 +45,10 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-x-4 gap-y-8">
+    <div class="grid grid-cols-2 gap-4">
 
         <!-- Technical issues distribution -->
-        <div class="min-h-60 bg-white border rounded-md border-gray-200  px-6 py-4">
+        <div class="card min-h-60">
             <p class="text-gray-400 text-xs uppercase my-2">Issues distribution </p>
              <div>
                     @if($barChartData->isEmpty())
@@ -78,7 +78,7 @@
         </div>
 
         <!-- Pending issues for resolve -->
-        <div class="min-h-60 bg-white border rounded-md border-gray-200  px-6 py-4">
+        <div class="card min-h-60">
             <p class="text-gray-400 text-xs uppercase my-2">Technical Cases Resolution </p>
             <div>
                 @if($piePending < 1 && $pieResolved < 1)
@@ -116,7 +116,7 @@
     </div>
 
    <!-- Table -->
-    <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+    <div class="card space-y-4 overflow-hidden">
         <p class="text-gray-400 text-xs uppercase mt-2">Readings with Technical issues</p>
 
            <div class="my-2 text-amber-500 flex items-center justify-end">
@@ -126,40 +126,40 @@
 
         @if(count($readings) > 0)
 
-            <table class="min-w-full divide-y divide-gray-100">
-                <thead class="bg-gray-50">
-                    <tr class="text-left text-xxs text-gray-500 uppercase tracking-wider">
-                        <th class="px-6 py-3">Account</th>
-                        <th class="px-6 py-3">CSA</th>
-                        <th class="px-6 py-3">Current</th>
-                        <th class="px-6 py-3">Consump...</th>
-                        <th class="px-6 py-3">Reading Time</th>
-                        <th class="px-6 py-3 text-right">Actions</th>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>CSA</th>
+                        <th>Current</th>
+                        <th>Consump...</th>
+                        <th>Reading Time</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
 
-                <tbody class="bg-white divide-y divide-gray-100">
+                <tbody>
 
                     @foreach($readings as $reading)
-                        <tr class="hover:bg-gray-50 transition">
+                        <tr>
 
                             <!-- Account Number -->
-                            <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                            <td class="font-medium">
                                 {{ $reading->account->account_number }}
                             </td>
 
                             <!-- meter reader (CSA) -->
-                            <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                            <td class="font-medium">
                                 {{ $reading->csa->name ?? "-" }}
                             </td>
 
                             <!-- current reading -->
-                            <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                            <td class="font-medium">
                                 {{ number_format((float) ($reading->current_reading ?: 0)) }}
                             </td>
 
                             <!-- Consumption (hot loading) -->
-                            <td class="px-6 py-4 text-xs text-gray-500">
+                            <td>
                                 @php
                                     $consumption = (($reading->current_reading ?? 0) - ($reading->previous_reading ?? 0));
                                 @endphp
@@ -169,12 +169,12 @@
 
 
                             <!-- Reading time -->
-                            <td class="px-6 py-4 text-xs text-gray-500">
+                            <td>
                                 {{ $reading->reading_time?->format('Y-m-d H:i:s') ?? '-' }}
                             </td>
 
                             <!-- Actions -->
-                            <td class="px-6 py-4 text-right text-xs space-x-2">
+                            <td class="text-right space-x-2">
 
                                 <!-- View -->
                                 <x-micro-button

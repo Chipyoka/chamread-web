@@ -54,10 +54,10 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
 
             <!-- Filter Section -->
-            <form method="GET" action="{{ route('readings.accounts.index') }}" class="flex flex-wrap items-center gap-3 pb-4 border-b border-gray-100">
+            <form method="GET" action="{{ route('readings.accounts.index') }}" class="filter-bar">
                 <!-- Search by Account Number -->
                 <div class="flex items-center space-x-2 flex-1 max-w-xs">
                     <div class="relative flex-1">
@@ -66,7 +66,7 @@
                             id="search" 
                             name="search"
                             placeholder="Search by Account #..."
-                            class="w-full text-xs border-gray-200 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 pl-8"
+                            class="filter-input w-full pl-8"
                             value="{{ request('search') }}"
                         >
                         <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"></i>
@@ -75,19 +75,16 @@
 
                 <!-- Zone Filter -->
                 <div class="flex items-center space-x-2">
-                    <select 
-                        id="zone_filter" 
+                    <x-searchable-select
+                        id="zone_filter"
                         name="zone"
-                        class="text-xs border-gray-200 w-48 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
-                        onchange="this.form.submit()"
-                    >
-                        <option value="">All Zones</option>
-                        @foreach($zones ?? [] as $zone)
-                            <option value="{{ $zone->id }}" {{ request('zone') == $zone->id ? 'selected' : '' }}>
-                                {{ $zone->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                        :options="collect($zones ?? [])->pluck('name', 'id')"
+                        :selected="request('zone')"
+                        empty-label="All Zones"
+                        placeholder="All Zones"
+                        submit-on-change
+                        input-class="filter-input w-48"
+                    />
                 </div>
 
                 <!-- Category Filter -->
@@ -95,7 +92,7 @@
                     <select 
                         id="category_filter" 
                         name="category"
-                        class="text-xs border-gray-200 w-48 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
+                        class="filter-input w-48"
                         onchange="this.form.submit()"
                     >
                         <option value="">All Categories</option>
@@ -109,7 +106,7 @@
                     <select 
                         id="status_filter" 
                         name="status"
-                        class="text-xs border-gray-200 w-48 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
+                        class="filter-input w-48"
                         onchange="this.form.submit()"
                     >
                         <option value="">All Meter Status</option>
@@ -155,25 +152,25 @@
             @if($accounts->count() > 0)
 
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100">
-                        <thead class="bg-gray-50">
-                            <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                <th class="px-6 py-3 whitespace-nowrap">Account #</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Meter #</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Customer Name</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Phone</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Zone</th>
-                                <th class="px-6 py-3 text-right whitespace-nowrap">Actions</th>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Account #</th>
+                                <th>Meter #</th>
+                                <th>Customer Name</th>
+                                <th>Phone</th>
+                                <th>Zone</th>
+                                <th class="text-right">Actions</th>
                             </tr>
                         </thead>
 
-                        <tbody class="bg-white divide-y divide-gray-100">
+                        <tbody>
 
                             @foreach($accounts as $account)
-                                <tr class="hover:bg-gray-50 transition">
+                                <tr>
 
                                     <!-- Account Number -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 font-medium ">
+                                    <td class="font-medium">
                                         {{ $account->account_number }}
                                         @if($account->flags->isNotEmpty())
                                           <div title="flagged" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse inline-block ml-1"></div>
@@ -181,27 +178,27 @@
                                     </td>
 
                                     <!-- Meter Number -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $account->meter_number ?? '-' }}
                                     </td>
 
                                     <!-- Customer Name -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 font-medium whitespace-nowrap">
+                                    <td class="font-medium whitespace-nowrap">
                                         {{ $account->customer_name }}
                                     </td>
 
                                     <!-- Phone -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $account->phone ?? '-' }}
                                     </td>
                                     
                                     <!-- Zone -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $account->zone->name ?? '-' }}
                                     </td>
 
                                     <!-- Actions -->
-                                    <td class="px-6 py-3 text-right text-xs space-x-2 whitespace-nowrap">
+                                    <td class="text-right space-x-2 whitespace-nowrap">
                                         <!-- View -->
                                         <x-micro-button
                                             variant="view"
@@ -251,9 +248,8 @@
 
 
      <!-- upload file modal -->
-    <x-modal name="export-more" max-width="md" :closable="false">
+    <x-modal name="export-more" size="md" title="Accounts Export Options">
         <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900"> Accounts Export Options</h2>
 
             <div class="">
     

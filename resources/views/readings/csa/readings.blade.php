@@ -39,7 +39,7 @@
 
         
         <!-- CSA Info Card -->
-        <div class="bg-white rounded-md p-2 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             <x-maps.agent-trail :points="$points" />
         </div>
         @php
@@ -53,33 +53,34 @@
         @endif
 
         <!-- CSA Readings -->
-        <div class="bg-white border border-gray-200 rounded-md p-6 space-y-4">
+        <div class="card space-y-4">
             <h3 class="text-gray-400 text-xs uppercase my-2">Readings <span class="bg-gray-100 text-gray-500 px-2 py-1 rounded">{{ $totalReadings }} total</span></h3>
 
             @if($readings->count() > 0)
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Account</th>
-                            <th class="px-6 py-3">Customer</th>
-                            <th class="px-6 py-3">Meter</th>
-                            <th class="px-6 py-3">Prev</th>
-                            <th class="px-6 py-3">Current</th>
-                            <th class="px-6 py-3">Status</th>
-                            <th class="px-6 py-3">Recorded At</th>
+                <x-table-search placeholder="Search readings..." paginated />
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Customer</th>
+                            <th>Meter</th>
+                            <th>Prev</th>
+                            <th>Current</th>
+                            <th>Status</th>
+                            <th>Recorded At</th>
                         </tr>
                     </thead>
 
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($readings as $reading)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->account?->account_number ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->account?->customer_name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->account?->meter_number ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->previous_reading ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->current_reading ?? '-' }}</td>
+                            <tr>
+                                <td>{{ $reading->account?->account_number ?? '-' }}</td>
+                                <td>{{ $reading->account?->customer_name ?? '-' }}</td>
+                                <td>{{ $reading->account?->meter_number ?? '-' }}</td>
+                                <td>{{ $reading->previous_reading ?? '-' }}</td>
+                                <td>{{ $reading->current_reading ?? '-' }}</td>
                                           <!-- Reading status -->
-                                     <td class="px-6 py-4 text-sm text-gray-500">
+                                     <td>
                                     <span class="
                                         px-2 py-1 text-xs rounded uppercase
                                         @if($reading->status === 'read')
@@ -91,7 +92,7 @@
                                         {{ $reading->status === 'read' ? 'Read' : 'Not read' }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->reading_time?->format('Y-m-d H:i:s') ?? '-' }}</td>
+                                <td>{{ $reading->reading_time?->format('Y-m-d H:i:s') ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

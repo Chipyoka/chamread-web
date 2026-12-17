@@ -8,7 +8,7 @@
       $itemStatuses  Statuses offered as filters
 --}}
 @php
-    $inputClasses = 'text-xs border-gray-200 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm';
+    $inputClasses = 'filter-input';
     $activeStatus = request('status');
     $meta = $run->meta ?? [];
 @endphp
@@ -42,7 +42,7 @@
         </div>
 
         {{-- Summary --}}
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
                 @foreach([
                     ['label' => 'Accounts', 'value' => $run->total_accounts, 'accent' => 'border-primary text-primary'],
@@ -52,7 +52,7 @@
                     ['label' => 'Failed', 'value' => $run->failed_count, 'accent' => 'border-red-400 text-red-400'],
                     ['label' => 'Not reached', 'value' => $run->skipped_count, 'accent' => 'border-orange-400 text-orange-400'],
                 ] as $card)
-                    <div class="bg-gray-50/70 border-t-8 {{ $card['accent'] }} rounded-sm px-4 py-3">
+                    <div class="stat-card {{ $card['accent'] }}">
                         <h2 class="text-2xl font-bold">{{ $card['value'] !== null ? number_format($card['value']) : '-' }}</h2>
                         <p class="text-gray-500 text-xs uppercase mt-1">{{ $card['label'] }}</p>
                     </div>
@@ -87,8 +87,8 @@
         </div>
 
         {{-- Items --}}
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-x-auto">
-            <form method="GET" action="{{ route('systems.balance-sync.show', $run) }}" class="flex flex-wrap items-center gap-3 pb-4 border-b border-gray-100">
+        <div class="card space-y-4 overflow-x-auto">
+            <form method="GET" action="{{ route('systems.balance-sync.show', $run) }}" class="filter-bar">
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('systems.balance-sync.show', [$run, 'search' => request('search')]) }}"
                        class="px-3 py-1.5 text-xs rounded-sm border {{ $activeStatus ? 'border-gray-200 text-gray-500' : 'border-primary text-primary' }}">
@@ -121,26 +121,26 @@
             @if($items->isEmpty())
                 <p class="text-sm text-gray-500">No accounts match these filters.</p>
             @else
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">Account</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3 text-right">Balance</th>
-                            <th class="px-4 py-3 text-right">API calls</th>
-                            <th class="px-4 py-3">Message</th>
-                            <th class="px-4 py-3">Updated</th>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Status</th>
+                            <th class="text-right">Balance</th>
+                            <th class="text-right">API calls</th>
+                            <th>Message</th>
+                            <th>Updated</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($items as $item)
-                            <tr class="hover:bg-gray-50 transition text-xs text-gray-500">
-                                <td class="px-4 py-3 font-medium">{{ $item->account_number }}</td>
-                                <td class="px-4 py-3">@include('system.balance-sync._status', ['status' => $item->status])</td>
-                                <td class="px-4 py-3 text-right">{{ $item->balance !== null ? number_format((float) $item->balance, 2) : '-' }}</td>
-                                <td class="px-4 py-3 text-right">{{ $item->attempts }}</td>
-                                <td class="px-4 py-3 max-w-xs truncate {{ $item->status === 'not_found' ? 'text-purple-600' : 'text-red-500' }}" title="{{ $item->last_error }}">{{ $item->last_error ?? '-' }}</td>
-                                <td class="px-4 py-3">{{ $item->updated_at?->format('j M H:i') ?? '-' }}</td>
+                            <tr class="text-xs text-gray-500">
+                                <td class="font-medium">{{ $item->account_number }}</td>
+                                <td>@include('system.balance-sync._status', ['status' => $item->status])</td>
+                                <td class="text-right">{{ $item->balance !== null ? number_format((float) $item->balance, 2) : '-' }}</td>
+                                <td class="text-right">{{ $item->attempts }}</td>
+                                <td class="max-w-xs truncate {{ $item->status === 'not_found' ? 'text-purple-600' : 'text-red-500' }}" title="{{ $item->last_error }}">{{ $item->last_error ?? '-' }}</td>
+                                <td>{{ $item->updated_at?->format('j M H:i') ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

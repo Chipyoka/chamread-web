@@ -92,22 +92,23 @@
                 <div id="importResult" class="hidden mt-4"></div>
             </div>
         </div>
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
+            <x-table-search placeholder="Search zones..." />
             <div class="overflow-x-auto  rounded-sm">
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
+                <table class="data-table">
+                    <thead>
                         <tr>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Code</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">District</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Province</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            <th>Code</th>
+                            <th>District</th>
+                            <th>Province</th>
+                            <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="zonesTableBody" class="bg-white divide-y divide-gray-100">
+                    <tbody id="zonesTableBody">
                         @foreach($zones as $zone)
-                        <tr class="hover:bg-gray-50 transition-colors" data-id="{{ $zone->id }}">
-                            <td class="px-4 py-3">
+                        <tr data-id="{{ $zone->id }}">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="code-input w-16 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs uppercase"
@@ -115,7 +116,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="district-input w-48 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs uppercase"
@@ -123,7 +124,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="province-input w-48 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs uppercase"
@@ -131,7 +132,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <div class="flex items-center gap-2">
                                     @if($zone->assignments_count == 0)
                                     <label class="relative inline-flex items-center cursor-pointer">
@@ -145,7 +146,7 @@
                                     </span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <div class="flex items-center gap-3">
                                     @if ($zone->assignments_count == 0)
                                         <button class="edit-row btn-action btn-action-edit">
@@ -351,7 +352,7 @@
                 });
 
                 // Delete row
-                tableBody.addEventListener('click', function(e) {
+                tableBody.addEventListener('click', async function(e) {
                     if (e.target.closest('.delete-row')) {
                         const row = e.target.closest('tr');
                         const id = row.dataset.id;
@@ -362,7 +363,7 @@
                             return;
                         }
 
-                        if (confirm('Are you sure you want to delete this zone?')) {
+                        if (await appConfirm({ title: 'Delete zone', message: 'Are you sure you want to delete this zone? This cannot be undone.', confirmText: 'Delete', variant: 'danger' })) {
                             fetch(`/management/zones/${id}`, {
                                 method: 'DELETE',
                                 headers: {
@@ -395,16 +396,16 @@
                     const newRow = document.createElement('tr');
                     newRow.className = 'hover:bg-gray-50 transition-colors bg-gray-50';
                     newRow.innerHTML = `
-                        <td class="px-4 py-3">
+                        <td>
                             <input type="text" class="code-input w-20 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="Code">
                         </td>
-                        <td class="px-4 py-3">
+                        <td>
                             <input type="text" class="district-input w-32 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="District">
                         </td>
-                        <td class="px-4 py-3">
+                        <td>
                             <input type="text" class="province-input w-32 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="Province">
                         </td>
-                        <td class="px-4 py-3">
+                        <td>
                             <div class="flex items-center gap-2">
                                 <label class="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" class="status-toggle sr-only peer" checked>
@@ -414,7 +415,7 @@
                                 <span class="status-label inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Active</span>
                             </div>
                         </td>
-                        <td class="px-4 py-3">
+                        <td>
                             <div class="flex items-center gap-2">
                                 <button class="save-new-row btn-action btn-action-success">Save</button>
                                 <button class="cancel-new-row btn-action btn-action-neutral">Cancel</button>

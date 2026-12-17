@@ -83,6 +83,7 @@
 
         <!-- Toast Notifications -->
         <x-toast />
+        <x-dialog />
 
         <!-- Idle timeout -->
         <x-idle-logout-modal />
@@ -229,14 +230,9 @@
             document.addEventListener('submit', function (e) {
                 const form = e.target;
                 
+                // data-confirm forms reach this listener only once confirmed (resources/js/ui.js).
                 if (form.tagName === 'FORM') {
-                    // Check if form has confirmed or prevent default scenarios
-                    const isConfirmed = !form.hasAttribute('data-confirm') || 
-                                    confirm(form.getAttribute('data-confirm') || 'Are you sure?');
-                    
-                    if (isConfirmed) {
-                        showLoader();
-                    }
+                    showLoader();
                 }
             });
 
@@ -244,22 +240,6 @@
             window.addEventListener('pageshow', function (event) {
                 if (event.persisted) {
                     forceHideLoader();
-                }
-            });
-            
-            // Handle form confirmations that might be cancelled
-            document.addEventListener('click', function(e) {
-                const button = e.target.closest('[data-confirm]');
-                if (button && button.type === 'submit') {
-                    const confirmMessage = button.getAttribute('data-confirm') || 
-                                        button.closest('form')?.getAttribute('data-confirm');
-                    
-                    if (confirmMessage && !confirm(confirmMessage)) {
-                        e.preventDefault();
-                        // Ensure loader is hidden if confirmation is cancelled
-                        hideLoader();
-                        return false;
-                    }
                 }
             });
             

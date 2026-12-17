@@ -18,23 +18,24 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
-            <div class="bg-white rounded-md p-4 space-y-4 overflow-x-auto  thin-scrollbar ">
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
+        <div class="card space-y-4 overflow-hidden">
+            <x-table-search placeholder="Search devices..." />
+            <div class="overflow-x-auto thin-scrollbar">
+                <table class="data-table">
+                    <thead>
                         <tr>
-                            <th class="px-4 py-3 text-left text-xs  text-gray-500 uppercase tracking-wider">Name</th>
-                            <th class="px-4 py-3 text-left text-xs  text-gray-500 uppercase tracking-wider">Type</th>
-                            <th class="px-4 py-3 text-left text-xs  text-gray-500 uppercase tracking-wider">Model</th>
-                            <th class="px-4 py-3 text-left text-xs  text-gray-500 uppercase tracking-wider">Serial #</th>
-                            <th class="px-4 py-3 text-left text-xs  text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="px-4 py-3 text-left text-xs  text-gray-500 uppercase tracking-wider">Actions</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Model</th>
+                            <th>Serial #</th>
+                            <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="devicesTableBody" class="bg-white divide-y divide-gray-100">
+                    <tbody id="devicesTableBody">
                         @foreach($devices as $device)
-                        <tr class="hover:bg-gray-50 transition-colors" data-id="{{ $device->id }}">
-                            <td class="px-4 py-3">
+                        <tr data-id="{{ $device->id }}">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="name-input w-40 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs"
@@ -42,7 +43,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3 w-24">
+                            <td class="w-24">
                                 <select class="type-select w-20 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs bg-white" disabled>
                                     <option value="phone" {{ $device->type === 'phone' ? 'selected' : '' }}>Phone</option>
                                     <option value="tablet" {{ $device->type === 'tablet' ? 'selected' : '' }}>Tablet</option>
@@ -51,7 +52,7 @@
                                     <option value="other" {{ $device->type === 'other' ? 'selected' : '' }}>Other</option>
                                 </select>
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="model-input w-32 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs"
@@ -59,7 +60,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="serial-input w-32 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs"
@@ -67,7 +68,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <div class="flex items-center gap-2">
                                     <select class="status-select px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs bg-white" disabled>
                                         <option value="active" {{ $device->status === 'active' ? 'selected' : '' }}>Active</option>
@@ -78,7 +79,7 @@
                                     </select>
                                 </div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                  <div class="flex items-center gap-3">
                                         <button class="edit-row btn-action btn-action-edit">
                                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -266,7 +267,7 @@
             });
 
             // Delete row
-            tableBody.addEventListener('click', function(e) {
+            tableBody.addEventListener('click', async function(e) {
                 if (e.target.closest('.delete-row')) {
                     const row = e.target.closest('tr');
                     const id = row.dataset.id;
@@ -277,7 +278,7 @@
                         return;
                     }
 
-                    if (confirm('Are you sure you want to delete this device?')) {
+                    if (await appConfirm({ title: 'Delete device', message: 'Are you sure you want to delete this device? This cannot be undone.', confirmText: 'Delete', variant: 'danger' })) {
                         fetch(`/systems/devices/${id}`, {
                             method: 'DELETE',
                             headers: {
@@ -310,10 +311,10 @@
                 const newRow = document.createElement('tr');
                 newRow.className = 'hover:bg-gray-50 transition-colors bg-gray-50';
                 newRow.innerHTML = `
-                    <td class="px-4 py-3">
+                    <td>
                         <input type="text" class="name-input w-40 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="Name">
                     </td>
-                    <td class="px-4 py-3">
+                    <td>
                         <select class="type-select px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs bg-white">
                             <option value="phone">Phone</option>
                             <option value="tablet">Tablet</option>
@@ -322,13 +323,13 @@
                             <option value="other">Other</option>
                         </select>
                     </td>
-                    <td class="px-4 py-3">
+                    <td>
                         <input type="text" class="model-input w-32 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="Model">
                     </td>
-                    <td class="px-4 py-3">
+                    <td>
                         <input type="text" class="serial-input w-32 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="Serial #">
                     </td>
-                    <td class="px-4 py-3">
+                    <td>
                         <select class="status-select px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs bg-white">
                             <option value="active">Active</option>
                             <option value="inactive">Inactive</option>
@@ -337,7 +338,7 @@
                             <option value="returned">Returned</option>
                         </select>
                     </td>
-                    <td class="px-4 py-3">
+                    <td>
                         <div class="flex items-center gap-2">
                             <button class="save-new-row btn-action btn-action-success">Save</button>
                             <button class="cancel-new-row btn-action btn-action-neutral">Cancel</button>

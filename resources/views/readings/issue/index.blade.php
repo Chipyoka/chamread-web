@@ -45,17 +45,17 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
 
             <!-- Filter Section -->
-            <form method="GET" action="{{ route('readings.issues.index') }}" class="flex flex-wrap items-center gap-3 pb-4 border-b border-gray-100">
+            <form method="GET" action="{{ route('readings.issues.index') }}" class="filter-bar">
                 
                 <!-- Status Filter -->
                 <div class="flex items-center space-x-2">
                     <select 
                         id="status_filter" 
                         name="status"
-                        class="text-xs border-gray-200 w-36 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
+                        class="filter-input w-36"
                         onchange="this.form.submit()"
                     >
                         <option value="">All Statuses</option>
@@ -67,19 +67,16 @@
 
                 <!-- Zone Filter -->
                 <div class="flex items-center space-x-2">
-                    <select 
-                        id="zone_filter" 
+                    <x-searchable-select
+                        id="zone_filter"
                         name="zone"
-                        class="text-xs border-gray-200 w-48 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
-                        onchange="this.form.submit()"
-                    >
-                        <option value="">All Zones</option>
-                        @foreach($zones ?? [] as $zone)
-                            <option value="{{ $zone->id }}" {{ request('zone') == $zone->id ? 'selected' : '' }}>
-                                {{ $zone->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                        :options="collect($zones ?? [])->pluck('name', 'id')"
+                        :selected="request('zone')"
+                        empty-label="All Zones"
+                        placeholder="All Zones"
+                        submit-on-change
+                        input-class="filter-input w-48"
+                    />
                 </div>
 
                 <!-- Search -->
@@ -90,7 +87,7 @@
                             id="search" 
                             name="search"
                             placeholder="Search by Account, Name, Meter #..."
-                            class="w-full text-xs border-gray-200 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 pl-8 rounded-sm"
+                            class="filter-input w-full pl-8"
                             value="{{ request('search') }}"
                         >
                         <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"></i>
@@ -103,7 +100,7 @@
                         type="date" 
                         id="from" 
                         name="from"
-                        class="text-xs border-gray-200 w-36 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
+                        class="filter-input w-36"
                         value="{{ request('from') }}"
                         placeholder="From"
                     >
@@ -112,7 +109,7 @@
                         type="date" 
                         id="to" 
                         name="to"
-                        class="text-xs border-gray-200 w-36 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
+                        class="filter-input w-36"
                         value="{{ request('to') }}"
                         placeholder="To"
                     >
@@ -150,35 +147,35 @@
             @if($issues->count() > 0)
 
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100">
-                        <thead class="bg-gray-50">
-                            <tr class="text-left text-xs text-gray-500 uppercase tracking-wider">
-                                <th class="px-6 py-3 whitespace-nowrap">Account #</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Zone</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Status</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Reported By</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Reported At</th>
-                                <th class="px-6 py-3 text-right whitespace-nowrap">Actions</th>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Account #</th>
+                                <th>Zone</th>
+                                <th>Status</th>
+                                <th>Reported By</th>
+                                <th>Reported At</th>
+                                <th class="text-right">Actions</th>
                             </tr>
                         </thead>
 
-                        <tbody class="bg-white divide-y divide-gray-100">
+                        <tbody>
 
                             @foreach($issues as $issue)
-                                <tr class="hover:bg-gray-50 transition">
+                                <tr>
 
                                     <!-- Account Number -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 font-medium whitespace-nowrap">
+                                    <td class="font-medium whitespace-nowrap">
                                         {{ $issue->account_number ?? '-' }}
                                     </td>
 
                                     <!-- Zone -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $issue->zone->name ?? '-' }}
                                     </td>
 
                                     <!-- Status -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         <span class="
                                             px-2 py-1 text-xs rounded uppercase
                                             @if($issue->status === 'pending')
@@ -194,17 +191,17 @@
                                     </td>
 
                                     <!-- Reported By -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $issue->reporter->name ?? '-' }}
                                     </td>
 
                                     <!-- Reported At -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $issue->created_at->format('Y-m-d H:i') }}
                                     </td>
 
                                     <!-- Actions -->
-                                    <td class="px-6 py-3 text-right text-xs space-x-2 whitespace-nowrap">
+                                    <td class="text-right space-x-2 whitespace-nowrap">
                                         <!-- View Button -->
                                         <button 
                                             type="button"
@@ -269,11 +266,8 @@
         -->
 
         <!-- View Issue Modal -->
-        <x-modal name="view-issue" max-width="2xl" :closable="false">
+        <x-modal name="view-issue" size="lg" title="Issue Details">
             <div class="p-6">
-                <div class="flex items-start justify-between">
-                    <h2 class="text-lg font-semibold text-gray-900">Issue Details</h2>
-                </div>
 
                 <template x-if="viewIssue">
                     <div class="mt-6 space-y-6">
@@ -453,20 +447,14 @@
 
                     // ----- Confirm complete -----
                     confirmComplete(event, accountNumber) {
-                        if (confirm(`Mark this issue for account #${accountNumber} as completed?`)) {
-                            event.target.closest('form').submit();
-                        } else {
-                            event.preventDefault();
-                        }
+                        appConfirm({ title: 'Complete issue', message: `Mark this issue for account #${accountNumber} as completed?`, confirmText: 'Mark completed' })
+                            .then(ok => ok && event.target.closest('form').submit());
                     },
 
                     // ----- Confirm cancel -----
                     confirmCancel(event, accountNumber) {
-                        if (confirm(`Cancel this issue for account #${accountNumber}?`)) {
-                            event.target.closest('form').submit();
-                        } else {
-                            event.preventDefault();
-                        }
+                        appConfirm({ title: 'Cancel issue', message: `Cancel this issue for account #${accountNumber}?`, confirmText: 'Cancel issue', cancelText: 'Keep it', variant: 'danger' })
+                            .then(ok => ok && event.target.closest('form').submit());
                     }
                 }));
             });

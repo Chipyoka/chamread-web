@@ -33,28 +33,29 @@
         </div>
 
         <!-- Filters & Search -->
-        <div class="bg-white rounded-md p-4 border border-gray-200">
-            <form method="GET" action="{{ route('systems.users.index') }}" class="flex flex-wrap items-center justify-between gap-4">
+        <div class="card">
+            <form method="GET" action="{{ route('systems.users.index') }}" class="flex flex-wrap items-center gap-3">
                 <!-- Search -->
-                <div class="flex-1 min-w-[200px]">
+                <div class="flex-1 max-w-xs min-w-[200px]">
                     <div class="relative">
+                        <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"></i>
                         <input 
                             type="text" 
                             name="search" 
                             id="search" 
                             value="{{ request('search') }}"
                             placeholder="Search by name, email, or username..."
-                            class="pl-9 w-full rounded-sm border-gray-200 systems.users focus:border-primary focus:ring-primary sm:text-sm"
+                            class="filter-input w-full pl-8"
                         >
                     </div>
                 </div>
 
                 <!-- Role Filter -->
-                <div class="w-48">
+                <div class="w-40">
                     <select 
                         name="role" 
                         id="role" 
-                        class="w-full rounded-sm border-gray-200 systems.users focus:border-primary focus:ring-primary sm:text-sm"
+                        class="filter-input w-full"
                     >
                         <option value="">All Roles</option>
                         @foreach($roles as $role)
@@ -66,11 +67,11 @@
                 </div>
 
                 <!-- Status Filter -->
-                <div class="w-48">
+                <div class="w-40">
                     <select 
                         name="status" 
                         id="status" 
-                        class="w-full rounded-sm border-gray-200 systems.users focus:border-primary focus:ring-primary sm:text-sm"
+                        class="filter-input w-full"
                     >
                         <option value="">All Statuses</option>
                         @foreach($statuses as $status)
@@ -83,15 +84,14 @@
 
                 <!-- Actions -->
                 <div class="flex items-center space-x-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i data-lucide="filter" class="w-4 h-4 mr-2"></i>
-                        Apply Filters
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        Filter
                     </button>
                     
                     @if(request()->hasAny(['search', 'role', 'status']))
-                        <a href="{{ route('systems.users.index') }}" class="btn btn-secondary">
-                            <i data-lucide="x" class="w-4 h-4 mr-2"></i>
-                            Clear
+                        <a href="{{ route('systems.users.index') }}" class="btn btn-secondary btn-sm space-x-1">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                            <span>Clear Filters</span>
                         </a>
                     @endif
                 </div>
@@ -99,29 +99,29 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
 
             @if($users->count() > 0)
 
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100">
-                        <thead class="bg-gray-50">
-                            <tr class="text-left text-xxs font-semibold text-gray-500 uppercase tracking-wide">
-                                <th class="px-6 py-3">User</th>
-                                <th class="px-6 py-3">Email</th>
-                                <th class="px-6 py-3">Role</th>
-                                <th class="px-6 py-3">Status</th>
-                                <th class="px-6 py-3">Last Login</th>
-                                <th class="px-6 py-3 text-right">Actions</th>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                                <th class="text-right">Actions</th>
                             </tr>
                         </thead>
 
-                        <tbody class="bg-white divide-y divide-gray-100">
+                        <tbody>
 
                             @foreach($users as $user)
-                                <tr class="hover:bg-gray-50 transition">
+                                <tr>
                                     <!-- User Info -->
-                                    <td class="px-6 py-4">
+                                    <td>
                                         <div class="flex items-center space-x-3">
                                             <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
                                                 @if($user->photo_url)
@@ -140,7 +140,7 @@
                                     </td>
 
                                     <!-- Email -->
-                                    <td class="px-6 py-4 ">
+                                    <td>
                                         <a href="mailto:{{ $user->email }}" class="link text-xs">
                                             {{ $user->email }}
                                         </a>
@@ -152,7 +152,7 @@
                                     </td>
 
                                     <!-- Role -->
-                                    <td class="px-6 py-4">
+                                    <td>
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xxs uppercase font-medium
                                             {{ $user->role === 'ADMIN' ? 'bg-red-100 text-red-800' : '' }}
                                             {{ $user->role === 'IT' ? 'bg-purple-100 text-purple-800' : '' }}
@@ -169,7 +169,7 @@
                                     </td>
 
                                     <!-- Status -->
-                                    <td class="px-6 py-4">
+                                    <td>
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                                             {{ $user->status === 'ACTIVE' ? 'bg-green-100 text-green-800' : '' }}
                                             {{ $user->status === 'SUSPENDED' ? 'bg-yellow-100 text-yellow-800' : '' }}
@@ -180,7 +180,7 @@
                                     </td>
 
                                     <!-- Last Login -->
-                                    <td class="px-6 py-4">
+                                    <td>
                                         @if($user->last_login_at)
                                             <span class="text-xs text-gray-500">
                                                 {{ $user->last_login_at->diffForHumans() }}
@@ -191,7 +191,7 @@
                                     </td>
 
                                     <!-- Actions -->
-                                    <td class="px-6 py-4 text-right text-xs">
+                                    <td class="text-right">
                                         <div class="flex items-center justify-end space-x-2">
                                             <!-- View -->
                                             <button type="button" 
@@ -260,10 +260,8 @@
         -->
 
         <!-- Create User Modal -->
-        <x-modal name="create-user" max-width="xl" :closable="false">
+        <x-modal name="create-user" size="lg" title="Add New User" subtitle="Create a new system user account">
             <div class="p-6">
-                <h2 class="text-lg font-semibold text-gray-900">Add New User</h2>
-                <p class="text-sm text-gray-500 mt-1">Create a new system user account</p>
                 <div class="overflow-y-auto max-h-[60vh] mt-4 mb-2 thin-scrollbar">
                   
                     <form method="POST" action="{{ route('systems.users.store') }}" class="mt-6 space-y-4">
@@ -458,11 +456,8 @@
         </x-modal>
 
         <!-- View User Modal -->
-        <x-modal name="view-user" max-width="2xl" :closable="false">
+        <x-modal name="view-user" size="lg" title="User Details">
             <div class="p-6">
-                <div class="flex items-start justify-between">
-                    <h2 class="text-lg font-semibold text-gray-900">User Details</h2>
-                </div>
 
                 <template x-if="viewUser">
                     <div class="mt-6 space-y-6">
@@ -614,7 +609,7 @@
                             <!-- Delete Button -->
                             @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
                                 <button type="button"
-                                    x-on:click="$dispatch('close-modal', 'view-user'); $dispatch('open-modal', 'delete-user'); selectUserForDelete(viewUser)"
+                                    x-on:click="$dispatch('close-modal', 'view-user'); confirmDeleteUser(viewUser)"
                                     class="btn btn-danger">
                                     Delete User
                                 </button>
@@ -627,9 +622,9 @@
         </x-modal>
 
         <!-- Edit User Modal -->
-        <x-modal name="edit-user" max-width="2xl" :closable="false">
+        <x-modal name="edit-user" size="lg">
+            <x-slot:title>Edit User <span class="font-medium text-gray-500" x-text="editUser ? editUser.name : \'\'"></span></x-slot:title>
             <div class="p-6">
-                <h2 class="text-lg font-semibold text-gray-900">Edit User <span class="font-medium" x-text="editUser ? editUser.name : ''"></h2>
                 
                 <form method="POST" x-bind:action="editFormAction" x-ref="editForm"
                       x-on:submit.prevent="submitEditForm()" class="mt-4 space-y-4">
@@ -783,43 +778,11 @@
             </div>
         </x-modal>
 
-        <!-- Delete User Modal -->
-        <x-modal name="delete-user" max-width="md" :closable="false">
-            <div class="p-6">
-                <div class="space-y-4">
-                    <div>
-                        <div class="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center">
-                            <i data-lucide="alert-triangle" class="h-5 w-5 text-red-600"></i>
-                        </div>
-                    </div>
-                    <div >
-                        <h2 class="text-lg font-semibold text-gray-900">Delete User</h2>
-                        <p class="text-sm text-gray-500 mt-1">
-                            Are you sure you want to delete <span class="font-medium text-gray-700" x-text="deleteUserName"></span>?
-                            This action cannot be undone.
-                        </p>
-                        
-                        <form method="POST" x-bind:action="deleteFormAction" class="mt-6">
-                            @csrf
-                            @method('DELETE')
-                            
-                            <div class="flex justify-end space-x-3">
-                                <button type="button" 
-                                    x-on:click="$dispatch('close-modal', 'delete-user')"
-                                    class="btn btn-secondary">
-                                    Cancel
-                                </button>
-                                <button type="submit"
-                                    class="btn btn-danger">
-                                    <i data-lucide="trash-2" class="w-4 h-4 inline mr-2"></i>
-                                    Delete User
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </x-modal>
+        {{-- Submitted by confirmDeleteUser() once the shared confirm dialog is accepted. --}}
+        <form method="POST" x-bind:action="deleteFormAction" x-ref="deleteForm" class="hidden">
+            @csrf
+            @method('DELETE')
+        </form>
 
     </div>
 
@@ -895,21 +858,32 @@
                         // If password fields are filled, ensure they match
                         if (this.editPassword || this.editPasswordConfirmation) {
                             if (this.editPassword !== this.editPasswordConfirmation) {
-                                alert('Passwords do not match.');
+                                appAlert({ title: 'Check the password', message: 'Passwords do not match.', variant: 'warning' });
                                 return;
                             }
                             if (this.editPassword.length < 8) {
-                                alert('Password must be at least 8 characters.');
+                                appAlert({ title: 'Check the password', message: 'Password must be at least 8 characters.', variant: 'warning' });
                                 return;
                             }
                         }
                         this.$refs.editForm.submit();
                     },
 
-                    // ----- Select user for deletion -----
-                    selectUserForDelete(user) {
+                    // ----- Confirm and delete a user -----
+                    async confirmDeleteUser(user) {
                         this.deleteUser = user;
                         this.deleteUserName = user.name || '';
+
+                        const confirmed = await appConfirm({
+                            title: 'Delete user',
+                            message: `Are you sure you want to delete "${this.deleteUserName}"? This cannot be undone.`,
+                            confirmText: 'Delete user',
+                            variant: 'danger',
+                        });
+
+                        if (confirmed) {
+                            this.$nextTick(() => this.$refs.deleteForm.submit());
+                        }
                     },
 
                     // ----- Delete form action -----
@@ -923,11 +897,12 @@
                     // ----- Confirm status toggle -----
                     confirmToggleStatus(event, userName, currentStatus) {
                         const action = currentStatus === 'ACTIVE' ? 'suspend' : 'activate';
-                        if (confirm(`Are you sure you want to ${action} "${userName}"?`)) {
-                            event.target.closest('form').submit();
-                        } else {
-                            event.preventDefault();
-                        }
+                        appConfirm({
+                            title: action === 'suspend' ? 'Suspend user' : 'Activate user',
+                            message: `Are you sure you want to ${action} "${userName}"?`,
+                            confirmText: action === 'suspend' ? 'Suspend' : 'Activate',
+                            variant: action === 'suspend' ? 'warning' : 'primary',
+                        }).then(ok => ok && event.target.closest('form').submit());
                     }
                 }));
             });

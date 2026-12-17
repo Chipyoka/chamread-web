@@ -24,7 +24,7 @@
         </div>
 
          <!-- Reading Info Card -->
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
          <h3 class="text-gray-400 text-xs uppercase my-2">Details</h3>
          <div class="flex justify-start items-start gap-x-4">
             <div class="w-1/2">
@@ -90,7 +90,7 @@
       <div class="p-6 space-y-6">
 
         <!-- Customer Info Card -->
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             <div class="flex justify-between items-center">
                 <h3 class="text-gray-400 text-xs uppercase my-2">Customer Account Information</h3>
                 <a href="{{ route('readings.accounts.show', $unmetered->account) }}" class="link text-sm">View Account</a>

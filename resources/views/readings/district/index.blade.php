@@ -22,10 +22,10 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
 
             <!-- Filter Section -->
-            <form method="GET" action="{{ route('readings.districts.index') }}" class="flex flex-wrap items-center gap-3 pb-4 border-b border-gray-100">
+            <form method="GET" action="{{ route('readings.districts.index') }}" class="filter-bar">
                 <!-- Search by Name / Short Code -->
                 <div class="flex items-center space-x-2 flex-1 max-w-xs">
                     <div class="relative flex-1">
@@ -34,7 +34,7 @@
                             id="search"
                             name="search"
                             placeholder="Search by name..."
-                            class="w-full text-xs border-gray-200 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 pl-8"
+                            class="filter-input w-full pl-8"
                             value="{{ request('search') }}"
                         >
                         <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"></i>
@@ -75,54 +75,54 @@
             @if($districts->count() > 0)
 
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100">
-                        <thead class="bg-gray-50">
-                            <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                <th class="px-6 py-3 whitespace-nowrap">District</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Team</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Total</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Metered</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Read</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Completion</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Status</th>
-                                <th class="px-6 py-3 text-right whitespace-nowrap">Actions</th>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>District</th>
+                                <th>Team</th>
+                                <th>Total</th>
+                                <th>Metered</th>
+                                <th>Read</th>
+                                <th>Completion</th>
+                                <th>Status</th>
+                                <th class="text-right">Actions</th>
                             </tr>
                         </thead>
 
-                        <tbody class="bg-white divide-y divide-gray-100">
+                        <tbody>
 
                             @foreach($districts as $district)
-                                <tr class="hover:bg-gray-50 transition">
+                                <tr>
 
                                     <!-- Short Code -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 font-medium">
+                                    <td class="font-medium">
                                         {{ $district->short_code ?? '-' }}
                                     </td>
 
                                     <!-- Team Count -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         <span class="inline-flex items-center px-2 py-0.5 bg-slate-100 text-slate-600 rounded-sm text-[10px] font-medium">
                                             {{ $district->team_count ?? 0 }}
                                         </span>
                                     </td>
 
                                     <!-- Accounts total -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 font-medium whitespace-nowrap">
+                                    <td class="font-medium whitespace-nowrap">
                                         {{ $district->accounts_total ?? 0 }}
                                     </td>
 
                                     <!-- Accounts metered -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ number_format($district->accounts_metered ?? 0) }}
                                     </td>
 
                                     <!-- Accounts Read -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ number_format($district->accounts_read ?? 0) }}
                                     </td>
 
                                     <!-- Completion Rate -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         @if($currentCycle)
                                             @php $rate = $district->completion_rate ?? 0; @endphp
                                             <span class="font-medium
@@ -136,7 +136,7 @@
                                     </td>
 
                                     <!-- Status -->
-                                    <td class="px-6 py-3 text-xs whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         @if($district->status === 'active')
                                             <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-700 rounded">
                                                 Active
@@ -149,7 +149,7 @@
                                     </td>
 
                                     <!-- Actions -->
-                                    <td class="px-6 py-3 text-right text-xs space-x-2 whitespace-nowrap">
+                                    <td class="text-right space-x-2 whitespace-nowrap">
                                         <x-micro-button
                                             variant="view"
                                             href="{{ route('readings.districts.show', $district) }}"

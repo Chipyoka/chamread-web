@@ -265,28 +265,28 @@
             </div>
 
             <div class="overflow-x-auto border border-gray-100 rounded-md">
-                <table class="min-w-full text-xs">
-                    <thead class="bg-gray-50 text-gray-500 uppercase text-xxs tracking-wider">
+                <table class="data-table">
+                    <thead class="text-gray-500 uppercase text-xxs tracking-wider">
                         <tr>
-                            <th scope="col" class="px-4 py-2.5 text-left font-medium">Cycle</th>
-                            <th scope="col" class="px-4 py-2.5 text-left font-medium">Start date</th>
-                            <th scope="col" class="px-4 py-2.5 text-left font-medium">End date</th>
-                            <th scope="col" class="px-4 py-2.5 text-right font-medium">Export</th>
+                            <th scope="col">Cycle</th>
+                            <th scope="col">Start date</th>
+                            <th scope="col">End date</th>
+                            <th scope="col" class="text-right">Export</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100 text-gray-500">
+                    <tbody class="text-gray-500">
                         @forelse ($billingCycles as $cycle)
-                            <tr class="hover:bg-gray-50/70 transition-colors duration-300 ease-out">
-                                <td class="px-4 py-2.5 font-medium uppercase whitespace-nowrap">
+                            <tr class="hover:bg-gray-50/70 duration-300 ease-out">
+                                <td class="font-medium uppercase whitespace-nowrap">
                                     {{ $cycle->name ?? 'Cycle ' . $cycle->id }}
                                 </td>
-                                <td class="px-4 py-2.5 whitespace-nowrap">
+                                <td class="whitespace-nowrap">
                                     {{ $cycle->start_date?->format('D d M Y') ?? '-' }}
                                 </td>
-                                <td class="px-4 py-2.5 whitespace-nowrap">
+                                <td class="whitespace-nowrap">
                                     {{ $cycle->end_date?->format('D d M Y') ?? '-' }}
                                 </td>
-                                <td class="px-4 py-2.5 text-right">
+                                <td class="text-right">
                                     <a
                                         href="{{ route('management.monthly-template.export', $cycle) }}"
                                         class="btn-action btn-action-view"
@@ -301,7 +301,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-4 py-6 text-center text-gray-400">
+                                <td colspan="4" class="text-center text-gray-400">
                                     No billing cycles available for export.
                                 </td>
                             </tr>
@@ -313,14 +313,11 @@
     </div>
 
     {{-- Template column reference --}}
-    <x-modal name="see-ref" max-width="3xl" :closable="false">
-        <div class="p-4">
-            <h2 class="text-lg font-semibold text-gray-900">Column Details</h2>
-            <p class="text-xxs text-gray-500 mt-1">
+    <x-modal name="see-ref" size="lg" title="Column Details">
+        <p class="px-6 pt-4 text-xs text-gray-500">
                 Columns marked <span class="px-1 py-0.5 bg-primary/10 text-primary rounded-sm">Import</span> are required to upload a template.
             </p>
-        </div>
-        <div class="p-6 max-h-[80dvh] overflow-y-auto thin-scrollbar">
+        <div class="p-6">
             <div class="bg-gray-100 p-4 rounded-sm max-w-3xl mx-auto">
                 <div class="rounded-sm border border-gray-200 bg-white">
                     <div class="grid grid-cols-2 gap-4 bg-gray-200 px-4 py-3 text-xxs font-semibold uppercase tracking-wider text-gray-700 border-b border-gray-300">
@@ -352,12 +349,11 @@
     {{-- Upload template --}}
     <x-modal
         name="upload-file"
-        max-width="md"
-        :closable="false"
+       
+       
         :show="$errors->hasAny(['billing_cycle_id', 'template'])"
-    >
+     size="md" title="Import Meter readings file">
         <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900">Import Meter readings file</h2>
 
             <form
                 method="POST"

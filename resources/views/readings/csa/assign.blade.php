@@ -30,12 +30,15 @@
             <!-- Zone -->
             <div>
                 <x-input-label for="zone_id" :value="__('Zone')" />
-                <select id="zone_id" name="zone_id" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring focus:ring-primary focus:ring-opacity-50" required>
-                    <option value="">-- Select Zone --</option>
-                    @foreach($zones as $zone)
-                        <option value="{{ $zone->id }}">{{ $zone->name }}</option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    id="zone_id"
+                    name="zone_id"
+                    :options="$zones->pluck('name', 'id')"
+                    :selected="old('zone_id')"
+                    placeholder="Type to search zones..."
+                    required
+                    input-class="form-input mt-1"
+                />
                 <x-input-error :messages="$errors->get('zone_id')" class="mt-2" />
             </div>
 
@@ -76,29 +79,29 @@
             <h3 class="text-lg font-semibold text-gray-500">Current Assignments</h3>
 
             @if($assignments->count() > 0)
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Zone</th>
-                            <th class="px-6 py-3">Billing Cycle</th>
-                            <th class="px-6 py-3">Target</th>
-                            <th class="px-6 py-3">Type</th>
-                            <th class="px-6 py-3">Status</th>
-                            <th class="px-6 py-3">Assigned At</th>
-                            <th class="px-6 py-3">Actions</th>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Zone</th>
+                            <th>Billing Cycle</th>
+                            <th>Target</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Assigned At</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
 
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($assignments as $assignment)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->zone->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->billingCycle->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->target ?? '0' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->assignment_type ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500 capitalize">{{ $assignment->status }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->assigned_at?->format('Y-m-d') ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">
+                            <tr>
+                                <td>{{ $assignment->zone->name ?? '-' }}</td>
+                                <td>{{ $assignment->billingCycle->name ?? '-' }}</td>
+                                <td>{{ $assignment->target ?? '0' }}</td>
+                                <td>{{ $assignment->assignment_type ?? '-' }}</td>
+                                <td class="capitalize">{{ $assignment->status }}</td>
+                                <td>{{ $assignment->assigned_at?->format('Y-m-d') ?? '-' }}</td>
+                                <td>
                                     
                                 </td>
                             </tr>

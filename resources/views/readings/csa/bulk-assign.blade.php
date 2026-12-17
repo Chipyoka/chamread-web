@@ -14,7 +14,7 @@
     one at a time, so progress and failures are reported per CSA.
 --}}
 @php
-    $inputClasses = 'text-xs border-gray-200 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm';
+    $inputClasses = 'filter-input';
 @endphp
 
 <x-app-layout>
@@ -50,7 +50,7 @@
         </div>
 
         {{-- Cycle picker and run progress --}}
-        <div class="bg-white rounded-md p-4 border border-gray-200">
+        <div class="card">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <form method="GET" action="{{ route('readings.csas.bulk-assign.index') }}" class="flex flex-wrap items-end gap-3">
                     <div>
@@ -95,12 +95,12 @@
         </div>
 
         @if(!$cycle)
-            <div class="bg-white rounded-md p-6 border border-gray-200 text-sm text-gray-500">
+            <div class="card text-sm text-gray-500">
                 Select a billing cycle to load the CSAs and their zones from the previous cycle.
             </div>
         @else
             {{-- CSAs to assign --}}
-            <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200">
+            <div class="card space-y-4">
                 <div class="flex items-center justify-between">
                     <p class="text-gray-400 text-xs uppercase">CSAs to assign (<span x-text="rows.length"></span>)</p>
                     <p class="text-xs text-gray-500">A zone chosen in one row is not offered in the others.</p>
@@ -110,25 +110,25 @@
                     <p class="text-sm text-gray-500">No CSAs to assign in bulk for this cycle.</p>
                 </template>
 
-                <table x-show="rows.length > 0" class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">CSA</th>
-                            <th class="px-6 py-3">Previous Zone</th>
-                            <th class="px-6 py-3">New Zone</th>
-                            <th class="px-6 py-3">Status</th>
-                            <th class="px-6 py-3 text-right">Actions</th>
+                <table class="data-table" x-show="rows.length > 0" class="min-w-full divide-y divide-gray-100">
+                    <thead>
+                        <tr>
+                            <th>CSA</th>
+                            <th>Previous Zone</th>
+                            <th>New Zone</th>
+                            <th>Status</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         <template x-for="row in rows" :key="row.id">
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-3 text-xs text-gray-500">
+                            <tr>
+                                <td>
                                     <p class="font-medium" x-text="row.name"></p>
                                     <p class="text-gray-400" x-text="row.username"></p>
                                 </td>
-                                <td class="px-6 py-3 text-xs text-gray-500" x-text="row.previous_zone"></td>
-                                <td class="px-6 py-3 text-xs text-gray-500">
+                                <td x-text="row.previous_zone"></td>
+                                <td>
                                     {{-- :selected on each option, because x-model alone does not select options rendered later by x-for. --}}
                                     <select
                                         x-model="row.zone_id"
@@ -144,7 +144,7 @@
                                     </select>
                                     <p x-show="row.note && !row.zone_id" class="mt-1 text-amber-600" x-text="row.note"></p>
                                 </td>
-                                <td class="px-6 py-3 text-xs">
+                                <td>
                                     <span
                                         class="px-2 py-1 rounded font-medium"
                                         :class="{
@@ -157,7 +157,7 @@
                                     ></span>
                                     <p x-show="row.message" class="mt-1 text-red-500" x-text="row.message"></p>
                                 </td>
-                                <td class="px-6 py-3 text-xs text-right">
+                                <td class="text-right">
                                     <button
                                         type="button"
                                         x-show="row.state !== 'created'"
@@ -184,42 +184,42 @@
             </div>
 
             {{-- CSAs that need the per-CSA assign form --}}
-            <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200">
+            <div class="card space-y-4">
                 <div>
                     <p class="text-gray-400 text-xs uppercase">Needs manual assignment (<span x-text="manualCount"></span>)</p>
                     <p class="text-xs text-gray-500">Assign these from the CSA's profile. Links open in a new tab so this page keeps its progress.</p>
                 </div>
 
-                <table x-show="manualCount > 0" class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">CSA</th>
-                            <th class="px-6 py-3">Reason</th>
-                            <th class="px-6 py-3 text-right">Actions</th>
+                <table class="data-table" x-show="manualCount > 0" class="min-w-full divide-y divide-gray-100">
+                    <thead>
+                        <tr>
+                            <th>CSA</th>
+                            <th>Reason</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($manual as $csa)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-3 text-xs text-gray-500">
+                            <tr>
+                                <td>
                                     <p class="font-medium">{{ $csa['name'] }}</p>
                                     <p class="text-gray-400">{{ $csa['username'] }}</p>
                                 </td>
-                                <td class="px-6 py-3 text-xs text-gray-500">{{ $csa['reason'] }}</td>
-                                <td class="px-6 py-3 text-xs text-right">
+                                <td>{{ $csa['reason'] }}</td>
+                                <td class="text-right">
                                     <a href="{{ route('readings.csas.show', $csa['id']) }}" target="_blank" class="link">Assign</a>
                                 </td>
                             </tr>
                         @endforeach
 
                         <template x-for="row in removed" :key="row.id">
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-3 text-xs text-gray-500">
+                            <tr>
+                                <td>
                                     <p class="font-medium" x-text="row.name"></p>
                                     <p class="text-gray-400" x-text="row.username"></p>
                                 </td>
-                                <td class="px-6 py-3 text-xs text-gray-500">Removed from bulk assignment</td>
-                                <td class="px-6 py-3 text-xs text-right space-x-3">
+                                <td>Removed from bulk assignment</td>
+                                <td class="text-right space-x-3">
                                     <button type="button" @click="restore(row)" :disabled="running" class="btn-action btn-action-neutral">Add back</button>
                                     <a :href="profileUrl.replace('__ID__', row.id)" target="_blank" class="link">Assign</a>
                                 </td>
@@ -233,27 +233,27 @@
 
             {{-- Left untouched by the bulk run --}}
             @if(count($alreadyAssigned) > 0)
-                <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200">
+                <div class="card space-y-4">
                     <div>
                         <p class="text-gray-400 text-xs uppercase">Already assigned in {{ $cycle->name }} ({{ count($alreadyAssigned) }})</p>
                         <p class="text-xs text-gray-500">These CSAs are skipped by the bulk run.</p>
                     </div>
 
-                    <table class="min-w-full divide-y divide-gray-100">
-                        <thead class="bg-gray-50">
-                            <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                <th class="px-6 py-3">CSA</th>
-                                <th class="px-6 py-3">Zone</th>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>CSA</th>
+                                <th>Zone</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-100">
+                        <tbody>
                             @foreach($alreadyAssigned as $csa)
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="px-6 py-3 text-xs text-gray-500">
+                                <tr>
+                                    <td>
                                         <p class="font-medium">{{ $csa['name'] }}</p>
                                         <p class="text-gray-400">{{ $csa['username'] }}</p>
                                     </td>
-                                    <td class="px-6 py-3 text-xs text-gray-500">{{ $csa['zones'] }}</td>
+                                    <td>{{ $csa['zones'] }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -367,11 +367,11 @@
 
                     if (missingZone.length > 0) {
                         missingZone.forEach(row => row.state = 'invalid');
-                        alert(`${missingZone.length} CSA(s) have no zone selected. Choose a zone or remove them from the list.`);
+                        appAlert({ title: 'Zones missing', message: `${missingZone.length} CSA(s) have no zone selected. Choose a zone or remove them from the list.`, variant: 'warning' });
                         return;
                     }
 
-                    if (!confirm(`Create ${queue.length} assignment(s)?`)) {
+                    if (!(await appConfirm({ title: 'Generate assignments', message: `Create ${queue.length} assignment(s) for the selected cycle?`, confirmText: 'Generate' }))) {
                         return;
                     }
 

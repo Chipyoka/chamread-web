@@ -2,28 +2,29 @@
 
 
 
-    <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+    <div class="card space-y-4 overflow-hidden">
 
+        <x-table-search placeholder="Search rules..." />
         <div class="overflow-x-auto rounded-sm">
-            <table class="min-w-full divide-y divide-gray-100">
-                <thead class="bg-gray-50">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs text-gray-500 uppercase tracking-wider">Flag</th>
-                        <th class="px-4 py-3 text-left text-xs text-gray-500 uppercase tracking-wider">Column</th>
-                        <th class="px-4 py-3 text-left text-xs text-gray-500 uppercase tracking-wider">Operator</th>
-                        <th class="px-4 py-3 text-left text-xs text-gray-500 uppercase tracking-wider">Value</th>
-                        <th class="px-4 py-3 text-left text-xs text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-4 py-3 text-left text-xs text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th>Flag</th>
+                        <th>Column</th>
+                        <th>Operator</th>
+                        <th>Value</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody id="rulesTableBody" class="bg-white divide-y divide-gray-100">
+                <tbody id="rulesTableBody">
                     @foreach($flags as $flag)
                         @foreach($flag->rules as $rule)
-                        <tr class="hover:bg-gray-50 transition-colors" data-rule-id="{{ $rule->id }}" data-flag-id="{{ $flag->id }}">
-                            <td class="px-4 py-3">
+                        <tr data-rule-id="{{ $rule->id }}" data-flag-id="{{ $flag->id }}">
+                            <td>
                                 <span class="text-xs font-medium text-gray-700">{{ $flag->name }} ({{ $flag->applies_to }})</span>
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="rule-field-input w-36 px-2 py-1 border border-gray-200 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs"
@@ -31,7 +32,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <select class="rule-operator-select px-2 py-1 border border-gray-200 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs bg-white" disabled>
                                     <option value=">" {{ $rule->operator === '>' ? 'selected' : '' }}>Greater Than</option>
                                     <option value="<" {{ $rule->operator === '<' ? 'selected' : '' }}>Less Than</option>
@@ -44,7 +45,7 @@
                                     <option value="is_not_null" {{ $rule->operator === 'is_not_null' ? 'selected' : '' }}>Is Not Empty</option>
                                 </select>
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <input 
                                     type="text" 
                                     class="rule-value-input w-24 px-2 py-1 border border-gray-100 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs"
@@ -52,7 +53,7 @@
                                     readonly
                                 >
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <div class="flex items-center gap-2">
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" class="rule-status-toggle sr-only peer" {{ $rule->active ? 'checked' : '' }}>
@@ -64,7 +65,7 @@
                                     </span>
                                 </div>
                             </td>
-                            <td class="px-4 py-3">
+                            <td>
                                 <div class="flex items-center gap-6">
                                     <button class="edit-rule btn-action btn-action-edit">
                                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
@@ -101,12 +102,12 @@
             </button>
         </div>
     </div>
-    <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hiddenw-sm">
+    <div class="card space-y-4 overflow-hidden">
         <p class="text-gray-400 text-xs uppercase my-2">How to fill in each column</p>
         
         <div class="space-y-3">
             <!-- Flag -->
-            <div class="bg-white rounded-md p-3 border border-gray-200">
+            <div class="card">
                 <div class="flex items-start gap-6">
                     <span class="font-mono text-sm font-bold text-gray-500 bg-gray-50 px-2 py-0.5 rounded min-w-[70px]">Flag</span>
                     <div>
@@ -117,7 +118,7 @@
             </div>
     
             <!-- Column -->
-            <div class="bg-white rounded-md p-3 border border-gray-200">
+            <div class="card">
                 <div class="flex items-start gap-6">
                     <span class="font-mono text-sm font-bold text-gray-500 bg-gray-50 px-2 py-0.5 rounded min-w-[70px]">Column</span>
                     <div>
@@ -128,7 +129,7 @@
             </div>
     
             <!-- Operator -->
-            <div class="bg-white rounded-md p-3 border border-gray-200">
+            <div class="card">
                 <div class="flex items-start gap-6">
                     <span class="font-mono text-sm font-bold text-gray-500 bg-gray-50 px-2 py-0.5 rounded min-w-[70px]">Operator</span>
                     <div>
@@ -149,7 +150,7 @@
             </div>
     
             <!-- Value -->
-            <div class="bg-white rounded-md p-3 border border-gray-200">
+            <div class="card">
                 <div class="flex items-start gap-6">
                     <span class="font-mono text-sm font-bold text-gray-500 bg-gray-50 px-2 py-0.5 rounded min-w-[70px]">Value</span>
                     <div>
@@ -340,7 +341,7 @@
         });
 
         // Delete rule
-        rulesTableBody.addEventListener('click', function(e) {
+        rulesTableBody.addEventListener('click', async function(e) {
             if (e.target.closest('.delete-rule')) {
                 const row = e.target.closest('tr');
                 const id = row.dataset.ruleId;
@@ -351,7 +352,7 @@
                     return;
                 }
 
-                if (confirm('Are you sure you want to delete this rule?')) {
+                if (await appConfirm({ title: 'Delete rule', message: 'Are you sure you want to delete this rule? This cannot be undone.', confirmText: 'Delete', variant: 'danger' })) {
                     fetch(`/systems/flags/rules/${id}`, {
                         method: 'DELETE',
                         headers: {
@@ -380,15 +381,15 @@
             const newRow = document.createElement('tr');
             newRow.className = 'hover:bg-gray-50 transition-colors bg-gray-50';
             newRow.innerHTML = `
-                <td class="px-4 py-3">
+                <td>
                     <select class="rule-flag-select px-2 py-1 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs bg-white">
                         ${flagOptions.map(f => `<option value="${f.id}">${f.name} (${f.applies_to})</option>`).join('')}
                     </select>
                 </td>
-                <td class="px-4 py-3">
+                <td>
                     <input type="text" class="rule-field-input w-32 px-2 py-1 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="Field">
                 </td>
-                <td class="px-4 py-3">
+                <td>
                     <select class="rule-operator-select px-2 py-1 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs bg-white">
                         <option value=">">Greater Than</option>
                         <option value="<">Less Than</option>
@@ -401,10 +402,10 @@
                         <option value="is_not_null">Is Not Empty</option>
                     </select>
                 </td>
-                <td class="px-4 py-3">
+                <td>
                     <input type="text" class="rule-value-input w-24 px-2 py-1 border border-gray-300 rounded-sm focus:outline-none focus:ring-1 focus:ring-gray-500 text-xs" placeholder="Value">
                 </td>
-                <td class="px-4 py-3">
+                <td>
                     <div class="flex items-center gap-2">
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" class="rule-status-toggle sr-only peer" checked>
@@ -414,7 +415,7 @@
                         <span class="rule-status-label inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Active</span>
                     </div>
                 </td>
-                <td class="px-4 py-3">
+                <td>
                     <div class="flex items-center gap-6">
                         <button class="save-new-rule btn-action btn-action-success">
                             <i data-lucide="check" class="w-3.5 h-3.5"></i>

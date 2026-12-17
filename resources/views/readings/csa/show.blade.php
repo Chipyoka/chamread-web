@@ -70,7 +70,7 @@
                     </x-button>
 
                     @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
-                        <form action="{{ route('readings.csas.destroy', $csa) }}" method="POST" onsubmit="return confirm('Delete this CSA?')">
+                        <form action="{{ route('readings.csas.destroy', $csa) }}" method="POST" data-confirm="Delete this CSA? This cannot be undone." data-confirm-title="Delete CSA" data-confirm-button="Delete" data-confirm-variant="danger">
                             @csrf
                             @method('DELETE')
                             <x-button variant="danger" icon="trash" type="submit">
@@ -87,7 +87,7 @@
         </div>
 
         {{-- Profile details --}}
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 @foreach($details as $label => $value)
                     <div class="px-2 py-1.5 bg-gray-50 rounded-sm">
@@ -108,12 +108,12 @@
         </div>
 
         {{-- Current-cycle progress and assignment history --}}
-        <div class="bg-white border border-gray-200 rounded-md p-6 space-y-4">
+        <div class="card space-y-4">
             <h3 class="text-gray-400 text-xs uppercase my-2">Assignments</h3>
 
-            <div class="grid grid-cols-4 gap-x-4 gap-y-8">
+            <div class="card-grid">
                 @foreach($metricCards as $card)
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 {{ $card['accent'] }} rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out">
+                    <div class="stat-card hover-sweep {{ $card['accent'] }} cursor-default">
                         <div>
                             <h2 class="text-3xl font-bold">{{ $card['value'] }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">{{ $card['label'] }}</p>
@@ -126,27 +126,27 @@
             </div>
 
             @if($assignments->isNotEmpty())
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Zone</th>
-                            <th class="px-6 py-3">Billing Cycle</th>
-                            <th class="px-6 py-3">Target</th>
-                            <th class="px-6 py-3">Type</th>
-                            <th class="px-6 py-3">Status</th>
-                            <th class="px-6 py-3">Assigned At</th>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Zone</th>
+                            <th>Billing Cycle</th>
+                            <th>Target</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Assigned At</th>
                         </tr>
                     </thead>
 
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($assignments as $assignment)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->zone->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->billingCycle->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->target ?? 0 }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500 capitalize">{{ $assignment->assignment_type ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500 capitalize">{{ $assignment->status }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $assignment->assigned_at?->format('Y-m-d') ?? '-' }}</td>
+                            <tr>
+                                <td>{{ $assignment->zone->name ?? '-' }}</td>
+                                <td>{{ $assignment->billingCycle->name ?? '-' }}</td>
+                                <td>{{ $assignment->target ?? 0 }}</td>
+                                <td class="capitalize">{{ $assignment->assignment_type ?? '-' }}</td>
+                                <td class="capitalize">{{ $assignment->status }}</td>
+                                <td>{{ $assignment->assigned_at?->format('Y-m-d') ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -162,77 +162,24 @@
     </div>
 
     {{-- Assignment modal; posts to Admin\CsaController::storeAssignment(). --}}
-    <x-modal name="assign-csa" max-width="lg">
+    <x-modal name="assign-csa" size="md" title="Assign Zone and Device">
         <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900">Assign Zone and Device</h2>
             <p class="text-sm text-gray-500">Current zone: {{ $currentZone }}</p>
 
             <form action="{{ route('readings.csas.assign.store', $csa) }}" method="POST" class="mt-4 space-y-4">
                 @csrf
 
-                <div
-                    x-data="zoneCombobox(
-                        @js($zones->map(fn ($zone) => [
-                            'id' => $zone->id,
-                            'label' => "{$zone->name} - ({$zone->customer_accounts_count} accounts)",
-                        ])->values()),
-                        @js((string) old('zone_id', ''))
-                    )"
-                    {{--
-                        Closes on focus loss rather than @click.outside: the modal
-                        panel stops click propagation (x-on:click.stop), so
-                        document-level outside-click listeners never see clicks
-                        made inside the modal.
-                    --}}
-                    @focusout="if (!$el.contains($event.relatedTarget)) open = false"
-                    class="relative"
-                >
+                <div>
                     <x-input-label for="zone_search" :value="__('Zone')" />
-                    <input type="hidden" name="zone_id" :value="selectedId">
-                    <input
+                    <x-searchable-select
                         id="zone_search"
-                        x-ref="search"
-                        type="text"
-                        x-model="query"
-                        @input="onInput()"
-                        @focus="open = true"
-                        @click="open = true"
-                        @keydown.arrow-down.prevent="move(1)"
-                        @keydown.arrow-up.prevent="move(-1)"
-                        @keydown.enter.prevent="choose()"
-                        @keydown.escape.prevent.stop="open = false"
+                        name="zone_id"
+                        :options="$zones->map(fn ($zone) => ['id' => $zone->id, 'label' => "{$zone->name} - ({$zone->customer_accounts_count} accounts)"])"
+                        :selected="old('zone_id')"
                         placeholder="Type to search zones..."
-                        autocomplete="off"
-                        role="combobox"
-                        aria-controls="zone_listbox"
-                        :aria-expanded="open"
                         required
-                        class="{{ $selectClasses }}"
-                    >
-
-                    <ul
-                        id="zone_listbox"
-                        x-ref="list"
-                        x-show="open"
-                        style="display: none;"
-                        role="listbox"
-                        class="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto border border-gray-200 bg-white text-sm shadow-lg"
-                    >
-                        {{-- mousedown.prevent keeps focus on the input, so choosing an option does not trigger @focusout. --}}
-                        <template x-for="(zone, index) in filtered" :key="zone.id">
-                            <li
-                                role="option"
-                                :aria-selected="String(zone.id) === selectedId"
-                                @mousedown.prevent="select(zone)"
-                                @mouseenter="highlighted = index"
-                                :class="index === highlighted ? 'bg-primary text-white' : 'text-gray-700'"
-                                class="cursor-pointer px-3 py-2"
-                                x-text="zone.label"
-                            ></li>
-                        </template>
-                        <li x-show="filtered.length === 0" class="px-3 py-2 text-gray-500">No zones match your search.</li>
-                    </ul>
-
+                        input-class="form-input mt-1"
+                    />
                     <x-input-error :messages="$errors->get('zone_id')" class="mt-2" />
                 </div>
 
@@ -267,94 +214,9 @@
         </div>
     </x-modal>
 
-    @push('scripts')
-    <script>
-        document.addEventListener('alpine:init', () => {
-            /**
-             * Searchable single-select for zones.
-             *
-             * The visible text input filters the list; the chosen id is exposed as
-             * `selectedId` and submitted through a hidden input. The text input is
-             * kept invalid (setCustomValidity) until an option is chosen, so the
-             * browser blocks submitting free text that matches no zone.
-             *
-             * Expects x-refs `search` (the text input) and `list` (the listbox).
-             *
-             * @param {Array<{id: number, label: string}>} zones Options to choose from.
-             * @param {string} initialId Pre-selected zone id, e.g. old input after a
-             *     failed validation; empty string for none.
-             */
-            Alpine.data('zoneCombobox', (zones, initialId) => ({
-                zones,
-                selectedId: initialId,
-                query: '',
-                open: false,
-                highlighted: 0,
-
-                init() {
-                    const zone = this.zones.find(z => String(z.id) === this.selectedId);
-                    this.query = zone ? zone.label : '';
-                    this.$nextTick(() => this.syncValidity());
-                },
-
-                /** Options whose label contains the query, case-insensitively. */
-                get filtered() {
-                    const q = this.query.trim().toLowerCase();
-                    return q === '' ? this.zones : this.zones.filter(z => z.label.toLowerCase().includes(q));
-                },
-
-                /** Typing invalidates any previous choice until a new option is picked. */
-                onInput() {
-                    this.selectedId = '';
-                    this.open = true;
-                    this.highlighted = 0;
-                    this.syncValidity();
-                },
-
-                select(zone) {
-                    this.selectedId = String(zone.id);
-                    this.query = zone.label;
-                    this.open = false;
-                    this.syncValidity();
-                },
-
-                /**
-                 * Moves the keyboard highlight, wrapping at both ends. Opens the
-                 * list instead when it is closed.
-                 *
-                 * @param {number} step 1 for down, -1 for up.
-                 */
-                move(step) {
-                    if (!this.open) {
-                        this.open = true;
-                        return;
-                    }
-
-                    const count = this.filtered.length;
-                    if (count === 0) return;
-
-                    this.highlighted = (this.highlighted + step + count) % count;
-                    this.$nextTick(() => this.$refs.list
-                        .querySelectorAll('[role=option]')[this.highlighted]
-                        ?.scrollIntoView({ block: 'nearest' }));
-                },
-
-                /** Selects the highlighted option (Enter key). */
-                choose() {
-                    const zone = this.filtered[this.highlighted];
-                    if (this.open && zone) this.select(zone);
-                },
-
-                syncValidity() {
-                    this.$refs.search.setCustomValidity(this.selectedId ? '' : 'Please select a zone from the list.');
-                },
-            }));
-        });
-    </script>
-    @endpush
 </x-app-layout>
 
 {{--
     TODO: device_id is validated but not saved; the device update in CsaController::storeAssignment() is commented out, so the Device field currently has no effect.
-    TODO: The assignment form is duplicated in readings/csa/assign.blade.php (with a plain zone select); extract a shared component that uses zoneCombobox.
+    TODO: The assignment form is duplicated in readings/csa/assign.blade.php; extract a shared partial.
 --}}

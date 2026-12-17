@@ -58,15 +58,15 @@
 
 
  <!-- Overview -->
-        <div class=" bg-white border rounded-md border-gray-200  px-6 py-4">
+        <div class="card">
             <div class="text-gray-500 mb-6">
                 <p class="text-gray-400 text-xs uppercase my-2">summary</p>
             </div>
             <!-- METRIC CARDS -->
-            <div class=" grid grid-cols-3 gap-x-4 gap-y-8">
+            <div class=" grid grid-cols-3 gap-4">
 
                 <!-- card total assigned accounts within current cycle-->
-                <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-primary rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                <div class="stat-card hover-sweep border-primary cursor-default">
                     <div class="">
                         <h2 class="text-3xl font-bold text-primary">{{ $csasTotal  ?? 0}}</h2>
                         <p class="text-gray-500 text-xs uppercase mt-2">Total CSAs</p>
@@ -106,9 +106,9 @@
 
     <!-- Table -->
 
-    <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+    <div class="card space-y-4 overflow-hidden">
           <!-- Filter Section -->
-            <form method="GET" action="{{ route('readings.csas.index') }}" class="flex flex-wrap items-center gap-3 pb-4 border-b border-gray-100">
+            <form method="GET" action="{{ route('readings.csas.index') }}" class="filter-bar">
                 <!-- Search by name -->
                 <div class="flex items-center space-x-2 flex-1 max-w-xs">
                     <div class="relative flex-1">
@@ -117,7 +117,7 @@
                             id="search" 
                             name="search"
                             placeholder="Search by Name..."
-                            class="w-full text-xs border-gray-200 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 pl-8"
+                            class="filter-input w-full pl-8"
                             value="{{ request('search') }}"
                         >
                         <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400"></i>
@@ -126,19 +126,16 @@
 
                 <!-- Zone Filter -->
                 <div class="flex items-center space-x-2">
-                    <select 
-                        id="zone_filter" 
+                    <x-searchable-select
+                        id="zone_filter"
                         name="zone"
-                        class="text-xs border-gray-200 w-48 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm"
-                        onchange="this.form.submit()"
-                    >
-                        <option value="">All Zones</option>
-                        @foreach($zones ?? [] as $zone)
-                            <option value="{{ $zone->id }}" {{ request('zone') == $zone->id ? 'selected' : '' }}>
-                                {{ $zone->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                        :options="collect($zones ?? [])->pluck('name', 'id')"
+                        :selected="request('zone')"
+                        empty-label="All Zones"
+                        placeholder="All Zones"
+                        submit-on-change
+                        input-class="filter-input w-48"
+                    />
                 </div>
 
                 
@@ -177,33 +174,33 @@
             
             </form>
         @if($csas->count() > 0)
-        <table class="min-w-full divide-y divide-gray-100">
-            <thead class="bg-gray-50">
+        <table class="data-table">
+            <thead>
 
-                <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <tr>
 
 
-                    <th class="px-6 py-3">
+                    <th>
                         Name
                     </th>
 
 
-                    <th class="px-6 py-3">
+                    <th>
                         Zone
                     </th>
 
 
-                    <th class="px-6 py-3">
+                    <th>
                         Readings
                     </th>
 
 
-                    <th class="px-6 py-3">
+                    <th>
                         Status
                     </th>
 
 
-                    <th class="px-6 py-3 text-right">
+                    <th class="text-right">
                         Actions
                     </th>
 
@@ -211,17 +208,17 @@
                 </tr>
 
             </thead>
-            <tbody class="bg-white divide-y divide-gray-100">
+            <tbody>
                 @foreach($csas as $csa)
 
 
-                    <tr class="hover:bg-gray-50 transition">
+                    <tr>
 
 
 
                         <!-- Name -->
 
-                        <td class="px-6 py-3 text-xs text-gray-500 font-medium">
+                        <td class="font-medium">
 
                             {{ $csa->name }}
 
@@ -233,19 +230,19 @@
 
                         <!-- Zone -->
 
-                        <td class="px-6 py-3 text-xs text-gray-500">
+                        <td>
 
                             {{ $csa->activeAssignment->zone->name ?? '-' }}
 
                         </td>
 
                         
-                        <td class="px-6 py-3 text-xs text-gray-500">
+                        <td>
                             {{ $csa->readings->count() ?? 0}}
                         </td>
                         <!-- Status -->
 
-                        <td class="px-6 py-3 uppercase">
+                        <td class="uppercase">
 
 
                             @if($csa->status === 'ACTIVE')
@@ -301,7 +298,7 @@
 
                         <!-- Actions -->
 
-                        <td class="px-6 py-3 text-right text-xs space-x-2">
+                        <td class="text-right space-x-2">
 
 
                     @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
@@ -446,17 +443,10 @@
 ====================================================== -->
 
 
-<x-modal name="create-csa" max-width="md" :closable="false">
+<x-modal name="create-csa" size="md" title="Add Meter Reader (CSA)">
 
 
 <div class="p-6">
-
-
-<h2 class="text-lg font-semibold text-gray-900">
-
-    Add Meter Reader (CSA)
-
-</h2>
 
 
 
@@ -676,17 +666,9 @@ Create CSA
 ====================================================== -->
 
 
-<x-modal name="edit-csa" max-width="md" :closable="false">
+<x-modal name="edit-csa" size="md" title="Edit Meter Reader (CSA)">
 
 <div class="p-6">
-
-
-<h2 class="text-lg font-semibold text-gray-900">
-
-    Edit Meter Reader (CSA)
-
-
-</h2>
 
 
 

@@ -64,7 +64,7 @@
              </div>
 
             <!-- Total accounts loaded -->
-             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white border rounded-md border-gray-200  px-4 py-4 cursor-default">
+             <div class="card grid grid-cols-1 md:grid-cols-3 gap-4 cursor-default">
 
                 <!-- total accounts -->
                  <div onClick="window.location.href='{{ route('readings.accounts.index') }}'" class="hover-sweep flex items-center justify-between bg-blue-50 px-4 py-4 cursor-pointer">
@@ -88,8 +88,8 @@
              </div>
 
             <!-- Top card row for CURRENT BILLING CYCLE + TOP 5 CSAs -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-8">
-                <div class="min-h-60 bg-white border rounded-md border-gray-200  px-6 py-4 ">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="card min-h-60">
                     <p class="text-gray-400 text-xs uppercase mt-2">Current billing cycle</p>
                     <div class="flex items-center justify-between my-4">
                     <div class="flex gap-2 items-center">
@@ -125,7 +125,7 @@
                     
                     </div>
                     <!-- Date cards -->
-                    <div class="cursor-default grid grid-cols-2 gap-x-4 gap-y-8 my-2">
+                    <div class="cursor-default grid grid-cols-2 gap-4 my-2">
                         <div class="bg-blue-50/70 p-4 rounded-sm border border-blue-100 hover:shadow-sm hover:border-blue-200 transition-all duration-300 ease-in-out">
                             <p class="text-lg font-medium">{{ $currentCycle?->start_date ? \Carbon\Carbon::parse($currentCycle->start_date)->format('d M, Y') : '-' }}</p>
                             <p class="text-gray-500 text-xs uppercase">Start date</p>
@@ -136,7 +136,7 @@
                         </div>
                     </div>
                     <!-- card completetion-->
-                    <div class="flex items-center justify-between bg-blue-50/40 border-t-8 border-blue-100/70 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card bg-blue-50/40 border-blue-100/70 cursor-default">
                         <div class="">
                             <h2 class="text-2xl md:text-3xl font-bold text-primary">{{ $completionRate ?? '00'}}%</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Completion rate (%)</p>
@@ -148,7 +148,7 @@
                 </div>
 
                 <!-- Reading progress -->
-                <div class="min-h-60 bg-white border rounded-md border-gray-200  px-6 py-4">
+                <div class="card min-h-60">
                     <p class="text-gray-400 text-xs uppercase my-2">Reading progress</p>
                     <div>
                         @if($accountsRead < 1 && $totalAssignedAccounts < 1)
@@ -181,16 +181,16 @@
                 </div>
             </div>
 
-            <div class=" bg-white border rounded-md border-gray-200  px-6 py-4">
+            <div class="card">
                 <div class="text-gray-500 mb-6">
                     <p class="text-gray-400 text-xs uppercase my-2">key performance metrics</p>
                 </div>
 
                 <!-- METRIC CARDS -->
-                <div class=" grid grid-cols-1  xl:grid-cols-3 gap-x-4 gap-y-8">
+                <div class=" grid grid-cols-1  xl:grid-cols-3 gap-4">
     
                     <!-- card total assigned accounts within current cycle-->
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-primary rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card hover-sweep border-primary cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-primary">{{ $totalAssignedAccounts ?? 0}}</h2>
                             <!-- also calculate assignment percentage -->
@@ -213,7 +213,7 @@
                     </div>
     
                     <!-- card total read -->
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-green-500 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card hover-sweep border-green-500 cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-green-500">{{ $accountsRead ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Accounts Read</p>
@@ -225,7 +225,7 @@
 
                     
                     <!-- card Total CSAs-->
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-slate-400 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card hover-sweep border-slate-400 cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-slate-400">{{ $totalCsas ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">CSA Accounts</p>
@@ -236,7 +236,7 @@
                     </div>
     
                     <!-- card accounts flagged -->
-                    <div x-on:click="$dispatch('open-modal', 'accounts-flagged')" class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 cursor-pointer hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div x-on:click="$dispatch('open-modal', 'accounts-flagged')" class="stat-card hover-sweep border-amber-400 cursor-pointer">
                         <div class="">
                             <h2 class="text-3xl font-bold text-amber-400">{{ $flaggedAccounts->count() ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Flagged Accounts</p>
@@ -247,7 +247,7 @@
                     </div>
 
                     <!-- card readings flagged -->
-                    <div x-on:click="$dispatch('open-modal', 'readings-flagged')" class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 cursor-pointer hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div x-on:click="$dispatch('open-modal', 'readings-flagged')" class="stat-card hover-sweep border-amber-400 cursor-pointer">
                         <div class="">
                             <h2 class="text-3xl font-bold text-amber-400">{{ $flaggedReadings->count() ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Flagged Readings</p>
@@ -260,7 +260,7 @@
                     <!-- card issues -->
                     <div  
                     onclick="window.location.href='{{ route('readings.issues.index')}}'"
-                    class="hidden hover-sweep lg:flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 cursor-pointer hover:shadow-md transition-all duration-300 ease-in-out ">
+                    class="stat-card hidden hover-sweep lg:flex border-amber-400 cursor-pointer">
                         <div class="">
                             <h2 class="text-3xl font-bold text-amber-400">{{ $reportedIssues ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Account Issues Reported</p>
@@ -272,7 +272,7 @@
 
                     <!-- card issues 2-->
                     <div  
-                    class="hover-sweep lg:hidden flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 cursor-pointer hover:shadow-md transition-all duration-300 ease-in-out ">
+                    class="stat-card hover-sweep lg:hidden border-amber-400 cursor-pointer">
                         <div class="">
                             <h2 class="text-3xl font-bold text-amber-400">{{ $reportedIssues ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Account Issues Reported</p>
@@ -297,46 +297,45 @@
 
 
     <!-- Flagged Accounts modal -->
-    <x-modal name="accounts-flagged" max-width="4xl" :closable="false">
+    <x-modal name="accounts-flagged" size="xl" title="Showing Accounts Flagged">
         <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900 mb-2">Showing Accounts Flagged</h2>
                 @if(count($flaggedAccounts) > 0)
 
                     <div class="max-h-[65dvh] overflow-y-auto thin-scrollbar">
-                        <table class="min-w-full divide-y divide-gray-100">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-xxs text-gray-500 uppercase tracking-wider">
-                                    <th class="px-6 py-3">Account</th>
-                                    <th class="px-6 py-3">Zone</th>
-                                    <th class="px-6 py-3">CSA</th>
-                                    <th class="px-6 py-3">Reason</th>
-                                    <th class="px-6 py-3 text-right">Actions</th>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Account</th>
+                                    <th>Zone</th>
+                                    <th>CSA</th>
+                                    <th>Reason</th>
+                                    <th class="text-right">Actions</th>
                                 </tr>
                             </thead>
 
-                            <tbody class="bg-white divide-y divide-gray-100">
+                            <tbody>
 
                                 @foreach($flaggedAccounts as $account)
-                                    <tr class="hover:bg-gray-50 transition">
+                                    <tr>
 
                                         <!-- Account Number -->
-                                        <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                                        <td class="font-medium">
                                             {{ $account->account_number ?? "-" }}
                                         </td>
 
                                         <!-- zone -->
-                                        <td class="px-6 py-4 text-xs text-gray-500">
+                                        <td>
                                         {{ $account->zone->name ?? "-" }}
                                         </td>
 
 
                                         <!-- Reading time -->
-                                        <td class="px-6 py-4 text-xs text-gray-500">
+                                        <td>
                                             {{$account->assignedCsa?->name ?? '-' }}
                                         </td>
 
                                           <!-- Reason Code (flag) -->
-                                        <td class="px-6 py-4 text-xs text-gray-500  gap-2">
+                                        <td class="gap-2">
                                              @foreach($account->flags as $flag)
                                                 <p class="text-gray-500 px-2 py-1.5 rounded-sm uppercase text-xxs" >
                                                     {{ $flag->name }}
@@ -345,7 +344,7 @@
                                         </td>
 
                                         <!-- Actions -->
-                                        <td class="px-6 py-4 text-right text-xs space-x-2 flex items-center justify-end ">
+                                        <td class="text-right space-x-2 flex items-center justify-end">
                                        
 
                                             <!-- View -->
@@ -381,45 +380,44 @@
     </x-modal>
 
     <!-- Flagged Readings modal -->
-    <x-modal name="readings-flagged" max-width="4xl" :closable="false">
+    <x-modal name="readings-flagged" size="xl" title="Showing Readings Flagged">
         <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900 mb-2">Showing Readings Flagged</h2>
                 @if(count($flaggedReadings) > 0)
 
                     <div class="max-h-[65dvh] overflow-y-auto thin-scrollbar">
-                        <table class="min-w-full divide-y divide-gray-100">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-xxs text-gray-500 uppercase tracking-wider">
-                                    <th class="px-6 py-3">Account</th>
-                                    <th class="px-6 py-3">Time</th>
-                                    <th class="px-6 py-3">CSA</th>
-                                    <th class="px-6 py-3">Reason</th>
-                                    <th class="px-6 py-3 text-right">Actions</th>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Account</th>
+                                    <th>Time</th>
+                                    <th>CSA</th>
+                                    <th>Reason</th>
+                                    <th class="text-right">Actions</th>
                                 </tr>
                             </thead>
 
-                            <tbody class="bg-white divide-y divide-gray-100">
+                            <tbody>
 
                                 @foreach($flaggedReadings as $reading)
-                                    <tr class="hover:bg-gray-50 transition">
+                                    <tr>
 
                                         <!-- Account Number -->
-                                        <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                                        <td class="font-medium">
                                             {{ $reading->account->account_number ?? "-" }}
                                         </td>
 
                                         <!-- Reading time -->
-                                        <td class="px-6 py-4 text-xs text-gray-500">
+                                        <td>
                                           {{ $reading->reading_time?->format('Y-m-d H:i:s') ?? '-' }}
                                         </td>
 
                                         <!-- Meter Reader (CSA) -->
-                                        <td class="px-6 py-4 text-xs text-gray-500">
+                                        <td>
                                             {{$reading->csa?->name ?? '-' }}
                                         </td>
 
                                         <!-- Reason Code (flag) -->
-                                        <td class="px-6 py-4 text-xs text-gray-500  gap-2">
+                                        <td class="gap-2">
                                              @foreach($reading->flags as $flag)
                                                 <p class="text-gray-500 px-2 py-1.5 rounded-sm uppercase text-xxs" >
                                                     {{ $flag->name }}
@@ -428,7 +426,7 @@
                                         </td>
 
                                         <!-- Actions -->
-                                        <td class="px-6 py-4 text-right text-xs space-x-2 flex items-center justify-end ">
+                                        <td class="text-right space-x-2 flex items-center justify-end">
 
                                       
                                             <!-- View -->

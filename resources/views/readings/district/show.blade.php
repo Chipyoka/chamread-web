@@ -54,7 +54,7 @@
             {{-- ---------------------------------------------------------- --}}
             <!-- {{-- District Info Card --}} -->
             {{-- ---------------------------------------------------------- --}}
-            <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+            <div class="card space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="px-2 py-1.5 bg-gray-50 rounded-sm">
                         <h2 class="text-gray-500 mb-1 text-xs uppercase font-normal">Name</h2>
@@ -103,14 +103,14 @@
             {{-- ---------------------------------------------------------- --}}
        
 
-            <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+            <div class="card space-y-4">
 
                 <div>
                     <h3 class="text-gray-400 text-xs uppercase my-2">Overview</h3>
     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
          
-                         <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-slate-400 rounded-sm px-4 py-4 hover:shadow-md transition-all duration-300 ease-in-out">
+                         <div class="stat-card hover-sweep border-slate-400">
                             <div>
                                 <h2 class="text-3xl font-bold text-slate-400">{{ $completionRate }}%</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-2">Completion Rate</p>
@@ -121,7 +121,7 @@
                         </div>
     
                         {{-- Read --}}
-                        <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-green-500 rounded-sm px-4 py-4 hover:shadow-md transition-all duration-300 ease-in-out">
+                        <div class="stat-card hover-sweep border-green-500">
                             <div>
                                 <h2 class="text-3xl font-bold text-green-500">{{ number_format($accountsRead) }}</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-2">Accounts Read</p>
@@ -132,7 +132,7 @@
                         </div>
     
                         {{-- Pending --}}
-                        <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 hover:shadow-md transition-all duration-300 ease-in-out">
+                        <div class="stat-card hover-sweep border-amber-400">
                             <div>
                                 <h2 class="text-3xl font-bold text-amber-400">{{ number_format($accountsPending) }}</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-2">Pending</p>
@@ -146,7 +146,7 @@
                  
     
                         {{-- Technical Cases --}}
-                        <!-- <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-rose-500 rounded-sm px-4 py-4 hover:shadow-md transition-all duration-300 ease-in-out">
+                        <!-- <div class="stat-card hover-sweep border-rose-500">
                             <div>
                                 <h2 class="text-3xl font-bold text-rose-500">{{ number_format($technicalCases) }}</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-2">Technical Cases</p>
@@ -157,7 +157,7 @@
                         </div> -->
     
                         {{-- Flagged Accounts --}}
-                        <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-orange-500 rounded-sm px-4 py-4 hover:shadow-md transition-all duration-300 ease-in-out">
+                        <div class="stat-card hover-sweep border-orange-500">
                             <div>
                                 <h2 class="text-3xl font-bold text-orange-500">{{ number_format($flaggedAccounts) }}</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-2">Flagged Accounts</p>
@@ -168,7 +168,7 @@
                         </div>
     
                         {{-- Flagged Readings --}}
-                        <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-fuchsia-500 rounded-sm px-4 py-4 hover:shadow-md transition-all duration-300 ease-in-out">
+                        <div class="stat-card hover-sweep border-fuchsia-500">
                             <div>
                                 <h2 class="text-3xl font-bold text-fuchsia-500">{{ number_format($flaggedReadings) }}</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-2">Flagged Readings</p>
@@ -179,7 +179,7 @@
                         </div>
     
                         {{-- Field Issues --}}
-                        <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-cyan-500 rounded-sm px-4 py-4 hover:shadow-md transition-all duration-300 ease-in-out">
+                        <div class="stat-card hover-sweep border-cyan-500">
                             <div>
                                 <h2 class="text-3xl font-bold text-cyan-500">{{ number_format($fieldIssues) }}</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-2">Field Issues</p>
@@ -195,7 +195,7 @@
             {{-- ---------------------------------------------------------- --}}
             {{-- Team --}}
             {{-- ---------------------------------------------------------- --}}
-            <div class="bg-white border border-gray-200 rounded-md p-6 space-y-4">
+            <div class="card space-y-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-gray-400 text-xs uppercase my-2">Team</h3>
                     <span class="text-xs text-gray-400">{{ $team->count() }} active member{{ $team->count() === 1 ? '' : 's' }}</span>
@@ -207,29 +207,30 @@
                         <p class="text-gray-400 text-xs">No active team members in this district</p>
                     </div>
                 @else
+                    <x-table-search placeholder="Search team members..." />
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-100">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                    <th class="px-6 py-3">Name</th>
-                                    <th class="px-6 py-3">Role</th>
-                                    <th class="px-6 py-3">Email</th>
-                                    <th class="px-6 py-3">Phone</th>
-                                    <th class="px-6 py-3">Assigned</th>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Assigned</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-100">
+                            <tbody>
                                 @foreach($team as $member)
-                                    <tr class="hover:bg-gray-50 transition">
-                                        <td class="px-6 py-4 text-sm text-gray-500 font-medium">{{ $member->name }}</td>
-                                        <td class="px-6 py-4 text-sm">
+                                    <tr>
+                                        <td class="font-medium">{{ $member->name }}</td>
+                                        <td>
                                             <span class="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded uppercase">
                                                 {{ $member->pivot->role }}
                                             </span>
                                         </td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">{{ $member->email ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">{{ $member->phone ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">
+                                        <td>{{ $member->email ?? '-' }}</td>
+                                        <td>{{ $member->phone ?? '-' }}</td>
+                                        <td>
                                             {{ $member->pivot->assigned_at ? \Carbon\Carbon::parse($member->pivot->assigned_at)->format('Y-m-d') : '-' }}
                                         </td>
                                     </tr>
@@ -246,9 +247,8 @@
 
     
      <!-- export options  modal -->
-    <x-modal name="export-district" max-width="md" :closable="false">
+    <x-modal name="export-district" size="md" title="District Export Options">
         <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900"> District Export Options</h2>
             <p class="text-xs text-gray-500">Select an export option for <strong>{{$district->name}}</strong> district</p>
 
             <div class="space-y-2 mt-4 bg-slate-50/30 p-4">

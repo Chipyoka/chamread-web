@@ -13,23 +13,24 @@
     <div class="max-w-7xl mx-auto py-8 px-6 space-y-8" x-data="importView">
 
         <!-- Table -->
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
 
             @if ($imports->count() > 0)
+                <x-table-search placeholder="Search imports..." paginated />
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100">
-                        <thead class="bg-gray-50">
-                            <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                <th class="px-6 py-3 whitespace-nowrap">File</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Cycle</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Status</th>
-                                <th class="px-6 py-3 whitespace-nowrap">Date</th>
-                                <th class="px-6 py-3 whitespace-nowrap">By</th>
-                                <th class="px-6 py-3 text-right whitespace-nowrap">Actions</th>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>File</th>
+                                <th>Cycle</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>By</th>
+                                <th class="text-right">Actions</th>
                             </tr>
                         </thead>
 
-                        <tbody class="bg-white divide-y divide-gray-100">
+                        <tbody>
                             @foreach ($imports as $import)
                                 @php
                                     $statusClasses = match ($import->status) {
@@ -58,22 +59,22 @@
                                     ];
                                 @endphp
 
-                                <tr class="hover:bg-gray-50 transition">
+                                <tr>
                                     <!-- File -->
                                     <td title="{{ $import->file_name ?? '-' }}"
-                                        class="w-64 max-w-64 px-6 py-3 text-xs text-gray-500 font-medium truncate whitespace-nowrap">
+                                        class="w-64 max-w-64 font-medium truncate whitespace-nowrap">
                                         {{ $import->file_name ?? '-' }}
                                     </td>
 
                                     <!-- Cycle -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         <span class="inline-flex items-center px-2 py-0.5 bg-slate-100 text-slate-600 rounded-sm text-[10px] font-medium">
                                             {{ $import->billingCycle?->name ?? '-' }}
                                         </span>
                                     </td>
 
                                     <!-- Status -->
-                                    <td class="px-6 py-3 text-xs font-medium whitespace-nowrap">
+                                    <td class="font-medium whitespace-nowrap">
                                         <span class="px-3 py-1 rounded-sm text-[10px] uppercase {{ $statusClasses }}">
                                             {{ $import->status ?? '-' }}
                                             @if (in_array($import->status, ['pending', 'processing']))
@@ -83,17 +84,17 @@
                                     </td>
 
                                     <!-- Date -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $import->updated_at?->format('Y-m-d H:i:s') ?? '-' }}
                                     </td>
 
                                     <!-- Imported by -->
-                                    <td class="px-6 py-3 text-xs text-gray-500 whitespace-nowrap">
+                                    <td class="whitespace-nowrap">
                                         {{ $import->user?->name ?? '-' }}
                                     </td>
 
                                     <!-- Actions -->
-                                    <td class="px-6 py-3 text-right text-xs space-x-2 whitespace-nowrap">
+                                    <td class="text-right space-x-2 whitespace-nowrap">
                                         <x-micro-button
                                             variant="view"
                                             type="button"
@@ -128,12 +129,10 @@
         <!-- ============================================================
              MODAL — inside the x-data scope so it can see selectedView
         ============================================================= -->
-        <x-modal name="view-import" max-width="3xl" :closable="true">
+        <x-modal name="view-import" size="lg">
+            <x-slot:title>Import — <span x-text="selectedView?.file"></span></x-slot:title>
             <template x-if="selectedView">
                 <div class="p-6 space-y-6">
-                    <h2 class="text-lg font-semibold text-gray-900 truncate">
-                        Import — <span x-text="selectedView.file"></span>
-                    </h2>
 
                     <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                         <div>
@@ -164,28 +163,28 @@
 
                     <!-- Summaries -->
                     <div class="overflow-x-auto border border-gray-100 rounded-md">
-                        <table class="min-w-full divide-y divide-gray-100 text-xs">
-                            <thead class="bg-gray-50 text-left text-gray-500 uppercase">
+                        <table class="data-table">
+                            <thead class="text-left text-gray-500 uppercase">
                                 <tr>
-                                    <th class="px-4 py-2">Entity</th>
-                                    <th class="px-4 py-2 text-right">Created</th>
-                                    <th class="px-4 py-2 text-right">Updated</th>
-                                    <th class="px-4 py-2 text-right">Unchanged</th>
-                                    <th class="px-4 py-2 text-right">Skipped</th>
+                                    <th>Entity</th>
+                                    <th class="text-right">Created</th>
+                                    <th class="text-right">Updated</th>
+                                    <th class="text-right">Unchanged</th>
+                                    <th class="text-right">Skipped</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100 text-gray-600">
+                            <tbody class="text-gray-600">
                                 <template x-for="row in selectedView.summaries" :key="row.entity">
                                     <tr>
-                                        <td class="px-4 py-2 font-medium" x-text="row.entity"></td>
-                                        <td class="px-4 py-2 text-right text-green-600" x-text="row.created"></td>
-                                        <td class="px-4 py-2 text-right text-blue-600" x-text="row.updated"></td>
-                                        <td class="px-4 py-2 text-right" x-text="row.unchanged"></td>
-                                        <td class="px-4 py-2 text-right text-amber-600" x-text="row.skipped"></td>
+                                        <td class="font-medium" x-text="row.entity"></td>
+                                        <td class="text-right text-green-600" x-text="row.created"></td>
+                                        <td class="text-right text-blue-600" x-text="row.updated"></td>
+                                        <td class="text-right" x-text="row.unchanged"></td>
+                                        <td class="text-right text-amber-600" x-text="row.skipped"></td>
                                     </tr>
                                 </template>
                                 <tr x-show="!selectedView.summaries.length">
-                                    <td colspan="5" class="px-4 py-4 text-center text-gray-400">No summary available.</td>
+                                    <td colspan="5" class="text-center text-gray-400">No summary available.</td>
                                 </tr>
                             </tbody>
                         </table>

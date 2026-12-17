@@ -37,15 +37,15 @@
         </div>
 
         <!-- Overview -->
-        <div class=" bg-white border rounded-md border-gray-200  px-6 py-4">
+        <div class="card">
             <div class="text-gray-500 mb-6">
                 <p class="text-gray-400 text-xs uppercase my-2">key performance metrics</p>
             </div>
             <!-- METRIC CARDS -->
-            <div class=" grid grid-cols-3 gap-x-4 gap-y-8">
+            <div class=" grid grid-cols-3 gap-4">
 
                 <!-- card total assigned accounts within current cycle-->
-                <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-primary rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                <div class="stat-card hover-sweep border-primary cursor-default">
                     <div class="">
                         <h2 class="text-3xl font-bold text-primary">{{ $totalAssigned  ?? 0}}</h2>
                         <p class="text-gray-500 text-xs uppercase mt-2">Accounts Assigned</p>
@@ -94,18 +94,19 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
 
             @if($accounts->count() > 0)
 
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Account #</th>
-                            <th class="px-6 py-3">Meter #</th>
-                            <th class="px-6 py-3">Customer</th>
-                            <th class="px-6 py-3">Phone</th>
-                            <th class="px-6 py-3  hover:text-gray-700 transition-colors">
+                <x-table-search placeholder="Search accounts..." paginated />
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Account #</th>
+                            <th>Meter #</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th class="hover:text-gray-700 transition-colors">
                                 <div class="flex items-center space-x-1">
                                     <span>Reading Status</span>
                                     @if(request('status') === 'not-read')
@@ -116,36 +117,36 @@
                                     @endif
                                 </div>
                             </th>
-                            <th class="px-6 py-3 text-right">Actions</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
 
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
 
                         @foreach($accounts as $account)
-                            <tr class="hover:bg-gray-50 transition">
+                            <tr>
 
                                   <!-- Account Number -->
-                                <td class="px-6 py-4 text-sm text-gray-500 font-medium">
+                                <td class="font-medium">
                                     {{ $account->account_number }}
                                 </td>
 
                                 <!-- Meter Number -->
-                                <td class="px-6 py-4 text-sm text-gray-500">
+                                <td>
                                     {{ $account->meter_number ?? '-' }}
                                 </td>
 
                                 <!-- Name -->
-                                <td class="px-6 py-4 text-sm text-gray-500 font-medium">
+                                <td class="font-medium">
                                     {{ $account->customer_name }}
                                 </td>
 
                                 <!-- Phone -->
-                                <td class="px-6 py-4 text-sm text-gray-500">
+                                <td>
                                     {{ $account->phone ?? '-' }}
                                 </td>
 
-                                <td class="px-6 py-4 text-sm text-gray-500">
+                                <td>
                                     <span class="
                                         px-2 py-1 text-xs rounded uppercase
                                         @if($account->read_status === 'read')
@@ -159,7 +160,7 @@
                                 </td>
 
                                 <!-- Actions -->
-                                <td class="px-6 py-4 text-right text-sm space-x-2">
+                                <td class="text-right space-x-2">
 
                                     <!-- View -->
                                     <x-micro-button

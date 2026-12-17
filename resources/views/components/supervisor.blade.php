@@ -1,16 +1,16 @@
 <div x-data="supervisorDashboard()" class="max-w-7xl mx-auto sm:px-6 lg:px-4 text-gray-500 space-y-6">
 
     <!-- Top card row  -->
-    <div class="bg-white border rounded-md border-gray-200 px-6 py-4">
+    <div class="card">
         <div class="text-gray-500 mb-6">
             <p class="text-gray-400 text-xs uppercase my-2">key performance metrics</p>
         </div>
 
         <!-- METRIC CARDS -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-x-4 gap-y-8">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4">
 
             <!-- total accounts loaded -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-slate-500 rounded-sm px-4 py-4 transition-all duration-300 ease-in-out">
+            <div class="stat-card hover-sweep border-slate-500">
                 <div>
                     <h2 class="text-3xl font-bold text-slate-500">{{ $overviewData['totalAssigned'] ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Total Accounts</p>
@@ -20,7 +20,7 @@
                 </div>
             </div>
             <!-- Read -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-green-500 rounded-sm px-4 py-4 transition-all duration-300 ease-in-out">
+            <div class="stat-card hover-sweep border-green-500">
                 <div>
                     <h2 class="text-3xl font-bold text-green-500">{{ $counts['read'] ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Readings</p>
@@ -31,7 +31,7 @@
             </div>
 
                <!-- Pending -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 transition-all duration-300 ease-in-out">
+            <div class="stat-card hover-sweep border-amber-400">
                 <div>
                     <h2 class="text-3xl font-bold text-amber-400">{{ $counts['pending'] ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Pending Reading</p>
@@ -43,7 +43,7 @@
 
             
             <!-- Flagged -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-red-500 rounded-sm px-4 py-4 transition-all duration-300 ease-in-out">
+            <div class="stat-card hover-sweep border-red-500">
                 <div>
                     <h2 class="text-3xl font-bold text-red-500">{{ $counts['flagged'] ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Flagged</p>
@@ -54,7 +54,7 @@
             </div>
 
             <!-- Auto -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-blue-500 rounded-sm px-4 py-4 transition-all duration-300 ease-in-out">
+            <div class="stat-card hover-sweep border-blue-500">
                 <div>
                     <h2 class="text-3xl font-bold text-blue-500">{{ $counts['auto'] ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Verified - Auto</p>
@@ -65,7 +65,7 @@
             </div>
 
             <!-- Manual -->
-            <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-purple-500 rounded-sm px-4 py-4 transition-all duration-300 ease-in-out">
+            <div class="stat-card hover-sweep border-purple-500">
                 <div>
                     <h2 class="text-3xl font-bold text-purple-500">{{ $counts['manual'] ?? 0 }}</h2>
                     <p class="text-gray-500 text-xs uppercase mt-2">Verified - Manual</p>
@@ -82,7 +82,7 @@
     </div>
 
     <!-- Table -->
-    <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+    <div class="card space-y-4 overflow-hidden">
         <div class="flex items-center justify-between">
             <p class="text-gray-400 text-xs uppercase mt-2">Showing {{ $counts[$filter] ?? 0 }} Readings of 
                 <span 
@@ -113,26 +113,26 @@
 
             {{-- Accounts with no reading yet this cycle --}}
             @if(count($accountPendingList) > 0)
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xxs text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Account</th>
-                            <th class="px-6 py-3">Customer</th>
-                            <th class="px-6 py-3">Address</th>
-                            <th class="px-6 py-3">Zone</th>
-                            <th class="px-6 py-3">CSA</th>
-                            <th class="px-6 py-3 text-right">Actions</th>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Customer</th>
+                            <th>Address</th>
+                            <th>Zone</th>
+                            <th>CSA</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($accountPendingList as $account)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">{{ $account->account_number ?? "-" }}</td>
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">{{ $account->customer_name ?? "-" }}</td>
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">{{ $account->address ?? "-" }}</td>
-                                <td class="px-6 py-4 text-xs text-gray-500">{{ $account->zone->name ?? "-" }}</td>
-                                <td class="px-6 py-4 text-xs text-gray-500">{{ $account->assignedCsa?->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-right text-xs space-x-2 flex items-center justify-end">
+                            <tr>
+                                <td class="font-medium">{{ $account->account_number ?? "-" }}</td>
+                                <td class="font-medium">{{ $account->customer_name ?? "-" }}</td>
+                                <td class="font-medium">{{ $account->address ?? "-" }}</td>
+                                <td>{{ $account->zone->name ?? "-" }}</td>
+                                <td>{{ $account->assignedCsa?->name ?? '-' }}</td>
+                                <td class="text-right space-x-2 flex items-center justify-end">
                                     <x-micro-button variant="view" href="{{ route('readings.accounts.show', $account) }}" icon="eye">
                                         View
                                     </x-micro-button>
@@ -155,44 +155,44 @@
 
             <!--  Readings: read / auto / manual / flagged  -->
             @if(count($readings) > 0)
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xxs text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Account</th>
-                            <th class="px-6 py-3">CSA</th>
-                            <th class="px-6 py-3">Current</th>
-                            <th class="px-6 py-3">Consump...</th>
-                            <th class="px-6 py-3">Reading Time</th>
-                            <th class="px-6 py-3 text-right">Actions</th>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>CSA</th>
+                            <th>Current</th>
+                            <th>Consump...</th>
+                            <th>Reading Time</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
 
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($readings as $reading)
-                            <tr class="hover:bg-gray-50 transition">
+                            <tr>
 
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                                <td class="font-medium">
                                     {{ $reading->account->account_number ?? '-' }}
                                 </td>
 
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                                <td class="font-medium">
                                     {{ $reading->csa->name ?? "-" }}
                                 </td>
 
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                                <td class="font-medium">
                                     {{ number_format((float) ($reading->current_reading ?: 0)) }}
                                 </td>
 
-                                <td class="px-6 py-4 text-xs text-gray-500">
+                                <td>
                                     {{ $reading->consumption ?? (($reading->current_reading ?? 0) - ($reading->previous_reading ?? 0)) }}
                                 </td>
 
-                                <td class="px-6 py-4 text-xs text-gray-500">
+                                <td>
                                     {{ $reading->reading_time?->format('Y-m-d H:i:s') ?? '-' }}
                                 </td>
 
                                 <!-- Actions -->
-                                <td class="px-6 py-4 text-right text-xs space-x-2 flex items-center justify-end">
+                                <td class="text-right space-x-2 flex items-center justify-end">
                                     @if($reading->flags->isNotEmpty())
                                         <span class="inline-flex justify-center items-center w-6 h-6 bg-amber-400 rounded-full animate-pulse">
                                             <i data-lucide="flag" class="w-3 h-3 text-white"></i>
@@ -259,7 +259,7 @@
 
                                     <!-- Verify (manual verification) -->
                                     @if($reading->verification_status === 'flagged')
-                                        <form method="POST" action="{{ route('readings.meter-readings.verify', $reading) }}" class="inline-flex" onsubmit="return confirm('Are you sure you want to verify this reading? This action cannot be undone.')">
+                                        <form method="POST" action="{{ route('readings.meter-readings.verify', $reading) }}" class="inline-flex" data-confirm="Verify this reading? This cannot be undone." data-confirm-title="Verify reading" data-confirm-button="Verify">
                                             @csrf
                                             @if($reading->verified_at)
                                                 <p class="text-xs italic text-green-400">Verified</p>
@@ -299,11 +299,9 @@
     -->
 
     <!-- View reading modal: photo + essential info, no navigation -->
-    <x-modal name="view-reading" max-width="3xl" :closable="true">
+    <x-modal name="view-reading" size="lg">
+        <x-slot:title>Reading — <span x-text="selectedView?.account_number"></span></x-slot:title>
         <div class="p-6" x-show="selectedView">
-            <h2 class="text-lg font-semibold text-gray-900 mb-4">
-                Reading — <span x-text="selectedView?.account_number"></span>
-            </h2>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
@@ -382,9 +380,8 @@
     </x-modal>
 
     <!-- Re-read request modal -->
-    <x-modal name="re-read" max-width="md" :closable="false">
+    <x-modal name="re-read" size="md" title="Request Re-read">
         <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900">Request Re-read</h2>
             <form method="POST"
                   x-bind:action="reReadFormAction"
                   x-ref="reReadForm"

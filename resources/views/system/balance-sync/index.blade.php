@@ -34,7 +34,7 @@
             <div class="flex items-center gap-2">
                 {{-- A scheduled (pending) run can still be brought forward; a run in progress cannot. --}}
                 <form method="POST" action="{{ route('systems.balance-sync.check-now') }}"
-                      onsubmit="return confirm('{{ $activeRun ? 'Start the scheduled run now? It will run for 12 hours.' : 'Start checking all balances now? The run lasts up to 12 hours.' }}')">
+                      data-confirm="{{ $activeRun ? 'Start the scheduled run now? It will run for 12 hours.' : 'Start checking all balances now? The run lasts up to 12 hours.' }}" data-confirm-title="Check balances now" data-confirm-button="Start now">
                     @csrf
                     <button type="submit"
                             class="btn btn-outline"
@@ -45,7 +45,7 @@
                     </button>
                 </form>
 
-                <form method="POST" action="{{ route('systems.balance-sync.trigger') }}" onsubmit="return confirm('Schedule a balance sync for the next 18:00 window?')">
+                <form method="POST" action="{{ route('systems.balance-sync.trigger') }}" data-confirm="Schedule a balance sync for the next 18:00 window?" data-confirm-title="Schedule sync" data-confirm-button="Schedule">
                     @csrf
                     <button type="submit" class="btn btn-primary" @disabled($activeRun) title="{{ $activeRun ? 'A run is already scheduled or in progress.' : '' }}">
                         <i data-lucide="calendar-clock" class="w-4 h-4 mr-2"></i>
@@ -56,7 +56,7 @@
         </div>
 
         {{-- Active run --}}
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             <p class="text-gray-400 text-xs uppercase">Current run</p>
 
             @if(!$activeRun)
@@ -99,7 +99,7 @@
 
                         @if(in_array($activeRun->status, ['running', 'paused_api_down'], true))
                             <form method="POST" action="{{ route('systems.balance-sync.pause', $activeRun) }}"
-                                  onsubmit="return confirm('Pause run #{{ $activeRun->id }}? Requests to the balance API stop until you resume it.')">
+                                  data-confirm="Requests to the balance API stop until you resume run #{{ $activeRun->id }}." data-confirm-title="Pause run #{{ $activeRun->id }}?" data-confirm-button="Pause" data-confirm-variant="warning">
                                 @csrf
                                 <button type="submit"
                                         class="btn btn-warning"
@@ -135,7 +135,7 @@
                             ['label' => 'Failed', 'value' => $activeRun->failed_count, 'accent' => 'border-red-400 text-red-400'],
                             ['label' => 'Remaining', 'value' => max(($activeRun->total_accounts ?? 0) - $activeRun->processed_count, 0), 'accent' => 'border-amber-400 text-amber-400'],
                         ] as $card)
-                            <div class="bg-gray-50/70 border-t-8 {{ $card['accent'] }} rounded-sm px-4 py-3">
+                            <div class="stat-card {{ $card['accent'] }}">
                                 <h2 class="text-2xl font-bold">{{ number_format($card['value']) }}</h2>
                                 <p class="text-gray-500 text-xs uppercase mt-1">{{ $card['label'] }}</p>
                             </div>
@@ -154,23 +154,24 @@
         </div>
 
         {{-- History --}}
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-x-auto">
+        <div class="card space-y-4 overflow-x-auto">
             <p class="text-gray-400 text-xs uppercase">All runs</p>
 
             @if($runs->isEmpty())
                 <p class="text-sm text-gray-500">No balance sync has been run yet.</p>
             @else
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-4 py-3">Run</th>
-                            <th class="px-4 py-3">Window</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Results</th>
-                            <th class="px-4 py-3"></th>
+                <x-table-search placeholder="Search runs..." paginated />
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Run</th>
+                            <th>Window</th>
+                            <th>Status</th>
+                            <th>Results</th>
+                            <th></th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($runs as $run)
                             @php
                                 $total = (int) $run->total_accounts;
@@ -189,19 +190,19 @@
                                     'not reached' => $run->skipped_count,
                                 ]);
                             @endphp
-                            <tr class="hover:bg-gray-50 transition text-xs text-gray-500 align-top">
-                                <td class="px-4 py-3 whitespace-nowrap">
+                            <tr class="text-xs text-gray-500 align-top">
+                                <td class="whitespace-nowrap">
                                     <a href="{{ route('systems.balance-sync.show', $run) }}" class="link">#{{ $run->id }}</a>
                                     <p class="text-gray-400">by {{ $run->triggeredBy?->name ?? 'system' }}</p>
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="whitespace-nowrap">
                                     <p>{{ $run->scheduled_start->format('j M H:i') }} → {{ $run->scheduled_end->format('j M H:i') }}</p>
                                     <p class="text-gray-400">
                                         {{ $run->completed_at ? 'Ended ' . $run->completed_at->format('j M H:i') : ($run->started_at ? 'Started ' . $run->started_at->format('j M H:i') : 'Not started') }}
                                     </p>
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap">@include('system.balance-sync._status', ['status' => $run->status])</td>
-                                <td class="px-4 py-3 w-full">
+                                <td class="whitespace-nowrap">@include('system.balance-sync._status', ['status' => $run->status])</td>
+                                <td class="w-full">
                                     @if($total === 0)
                                         <span class="text-gray-400">-</span>
                                     @else
@@ -220,7 +221,7 @@
                                         </p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <td class="text-right whitespace-nowrap">
                                     <a href="{{ route('systems.balance-sync.show', $run) }}" class="link">View</a>
                                 </td>
                             </tr>

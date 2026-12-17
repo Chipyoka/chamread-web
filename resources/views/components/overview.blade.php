@@ -1,8 +1,8 @@
 <div class="max-w-7xl mx-auto sm:px-6 lg:px-4 text-gray-500 space-y-6">
        
             <!-- Top card row for CURRENT BILLING CYCLE + TOP 5 CSAs -->
-            <div class="grid grid-cols-2 gap-x-4 gap-y-8">
-                <div class="min-h-60 bg-white border rounded-md border-gray-200  px-6 py-4 ">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="card min-h-60">
                     <p class="text-gray-400 text-xs uppercase mt-2">Current billing cycle</p>
                     <div class="flex items-center justify-between my-4">
                     <h2 class="text-xl font-semibold">{{ $currentCycle->name ?? 'Not Set' }}</h2>
@@ -21,7 +21,7 @@
                     
                     </div>
                     <!-- Date cards -->
-                    <div class="cursor-default grid grid-cols-2 gap-x-4 gap-y-8 my-2">
+                    <div class="cursor-default grid grid-cols-2 gap-4 my-2">
                         <div class="bg-blue-50/70 p-4 rounded-sm border border-blue-100 hover:shadow-sm hover:border-blue-200 transition-all duration-300 ease-in-out">
                             <p class="text-lg font-medium">{{ $currentCycle?->start_date ? \Carbon\Carbon::parse($currentCycle->start_date)->format('d M, Y') : '-' }}</p>
                             <p class="text-gray-500 text-xs uppercase">Start date</p>
@@ -32,7 +32,7 @@
                         </div>
                     </div>
                     <!-- card completetion-->
-                    <div class="flex items-center justify-between bg-blue-50/40 border-t-8 border-blue-100/70 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card bg-blue-50/40 border-blue-100/70 cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-primary">{{ $completionRate ?? '00'}}%</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Completion rate (%)</p>
@@ -44,7 +44,7 @@
                 </div>
 
                 <!-- Top 5 CSAs -->
-                <div class="min-h-60 bg-white border rounded-md border-gray-200  px-6 py-4">
+                <div class="card min-h-60">
                     <p class="text-gray-400 text-xs uppercase my-2">Reading progress</p>
                     <div>
                         @if($read < 1 && $totalAssignedAccounts < 1)
@@ -77,16 +77,16 @@
                 </div>
             </div>
 
-            <div class=" bg-white border rounded-md border-gray-200  px-6 py-4">
+            <div class="card">
                 <div class="text-gray-500 mb-6">
                     <p class="text-gray-400 text-xs uppercase my-2">key performance metrics</p>
                 </div>
 
                 <!-- METRIC CARDS -->
-                <div class=" grid grid-cols-4 gap-x-4 gap-y-8">
+                <div class=" card-grid">
     
                     <!-- card total assigned accounts within current cycle-->
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-primary rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card hover-sweep border-primary cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-primary">{{ $totalAssignedAccounts ?? 0}}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Accounts Assigned</p>
@@ -97,7 +97,7 @@
                     </div>
     
                     <!-- card total read -->
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-green-500 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card hover-sweep border-green-500 cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-green-500">{{ $accountsRead ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Marked Read</p>
@@ -108,7 +108,7 @@
                     </div>
     
                     <!-- card abnormal -->
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-amber-400 rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card hover-sweep border-amber-400 cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-amber-400">{{ $totalFlagged ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Flagged</p>
@@ -119,7 +119,7 @@
                     </div>
     
                     <!-- card Total CSAs-->
-                    <div class="hover-sweep flex items-center justify-between bg-gray-50/70 border-t-8 border-primary rounded-sm px-4 py-4 cursor-default hover:shadow-md transition-all duration-300 ease-in-out ">
+                    <div class="stat-card hover-sweep border-primary cursor-default">
                         <div class="">
                             <h2 class="text-3xl font-bold text-primary">{{ $totalCsas ?? 0 }}</h2>
                             <p class="text-gray-500 text-xs uppercase mt-2">Active CSA Accounts</p>
@@ -131,7 +131,7 @@
                 </div>
             </div>
 
-            <div class="min-h-60 bg-white border rounded-md border-gray-200  px-6 py-4">
+            <div class="card min-h-60">
                 <p class="text-gray-400 text-xs uppercase my-2">Top performers</p>
                 <div>
                     @if($topCsas->isEmpty())

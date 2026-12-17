@@ -34,44 +34,45 @@
 
 
         <!-- Table -->
-        <div class="bg-white rounded-md p-4 space-y-4 border border-gray-200 overflow-hidden">
+        <div class="card space-y-4 overflow-hidden">
 
             @if($billingCycles->count() > 0)
 
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xxs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Name</th>
-                            <th class="px-6 py-3">Start-Date</th>
-                            <th class="px-6 py-3">End-Date</th>
-                            <th class="px-6 py-3">Status</th>
-                            <th class="px-6 py-3">Records</th>
-                            <th class="px-6 py-3 text-right">Actions</th>
+                <x-table-search placeholder="Search billing cycles..." paginated />
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Start-Date</th>
+                            <th>End-Date</th>
+                            <th>Status</th>
+                            <th>Records</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
 
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
 
                         @foreach($billingCycles as $billingCycle)
-                            <tr class="hover:bg-gray-50 transition">
+                            <tr>
 
                                 <!-- billingCycle Name -->
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium uppercase">
+                                <td class="font-medium uppercase">
                                     {{ $billingCycle->name }}
                                 </td>
 
                                 <!-- Start Date -->
-                                <td class="px-6 py-4 text-xs text-gray-500">
+                                <td>
                                     {{ $billingCycle->start_date->format('D d M Y') ?? '-' }}
                                 </td>
 
                                 <!-- End Date -->
-                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                                <td class="font-medium">
                                     {{ $billingCycle->end_date->format('D d M Y') ?? '-' }}
                                 </td>
 
                                 <!-- Status -->
-                                <td class="px-6 py-4 text-xs text-gray-500">
+                                <td>
                                     <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
                                         {{ $billingCycle->status === 'active' ? 'bg-green-100 text-green-800' : '' }}
                                         {{ $billingCycle->status === 'pending' ? 'bg-yellow-100 text-yellow-800' : '' }}
@@ -83,7 +84,7 @@
                                 
 
                                 <!-- Records -->
-                                <td class="px-6 py-4 text-xs text-gray-500">
+                                <td>
                                     {{ $billingCycle->readings->count() ?? '0' }}
                                 </td>
 
@@ -91,7 +92,7 @@
                                 
 
                                 <!-- Actions -->
-                                <td class="px-6 py-4 text-right text-xs">
+                                <td class="text-right">
                                     <div class="flex items-center justify-end space-x-2">
                                         
                                         <!-- Toggle Download -->
@@ -172,9 +173,8 @@
         -->
 
         <!-- Create cycle modal -->
-        <x-modal name="create-cycle" max-width="md" :closable="false">
+        <x-modal name="create-cycle" size="md" title="Create Billing Cycle">
                     <div class="p-6">
-                        <h2 class="text-lg font-semibold text-gray-900">Create Billing Cycle</h2>
                         <form method="POST" action="{{ route('management.cycles.store') }}" class="space-y-4">
                             @csrf
 
@@ -247,10 +247,9 @@
 
 
         <!-- edit cycle modal -->
-        <x-modal name="edit-cycle" max-width="md" :closable="false">
+        <x-modal name="edit-cycle" size="md" subtitle="Skip fields you do not wish to change">
+            <x-slot:title>Edit Billing Cycle <span class="text-gray-500 uppercase" x-text="selectedBillingCycle ? selectedBillingCycle.name : \'\'"></span></x-slot:title>
             <div class="p-6">
-                <h2 class="text-lg font-semibold text-gray-900">Edit Billing Cycle ( <span class="text-gray-500 uppercase" x-text="selectedBillingCycle ? selectedBillingCycle.name : ''"></span> )</h2>
-                <p class="text-xxs my-1 text-gray-500 ">Skip fields you do not wish to change</p>
                 <form method="POST" x-bind:action="editFormAction" x-ref="editForm"
                       x-on:submit.prevent="submitEditForm()" class="space-y-4">
                     @csrf

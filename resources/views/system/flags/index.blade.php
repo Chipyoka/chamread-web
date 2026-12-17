@@ -22,7 +22,7 @@
 
             <div class="flex items-center justify-end gap-4">
 
-                <form action="{{ route('systems.flags.evaluate') }}" method="POST" onsubmit="return confirm('Are you sure you want to trigger flag evaluation?')">
+                <form action="{{ route('systems.flags.evaluate') }}" method="POST" data-confirm="Re-evaluate the flag rules on all records now?" data-confirm-title="Run flag evaluation" data-confirm-button="Run evaluation">
                     @csrf
                     <button type="submit"                    
                         class="btn btn-outline"

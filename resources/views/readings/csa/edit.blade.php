@@ -66,14 +66,15 @@
             <!-- Zone -->
             <div>
                 <x-input-label for="zone_id" :value="__('Zone (optional)')" />
-                <select required name="zone_id" id="zone_id" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring focus:ring-primary focus:ring-opacity-50">
-                    <option value="">-- Select Zone --</option>
-                    @foreach($zones as $zone)
-                        <option value="{{ $zone->id }}" {{ old('zone_id', $csa->zone_id ?? '') == $zone->id ? 'selected' : '' }}>
-                            {{ $zone->name }}
-                        </option>
-                    @endforeach
-                </select>
+                <x-searchable-select
+                    id="zone_id"
+                    name="zone_id"
+                    :options="$zones->pluck('name', 'id')"
+                    :selected="old('zone_id', $csa->zone_id ?? '')"
+                    placeholder="Type to search zones..."
+                    required
+                    input-class="form-input mt-1"
+                />
                 <x-input-error :messages="$errors->get('zone_id')" class="mt-2" />
             </div>
 

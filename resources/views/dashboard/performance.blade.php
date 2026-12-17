@@ -29,7 +29,7 @@
             <!-- content -->
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-4 text-gray-500 space-y-6">
                 <!-- View Toggle / Filter -->
-                <div class="bg-white border rounded-md border-gray-200 px-6 py-4">
+                <div class="card">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <p class="text-gray-400 text-xs uppercase">Currently showing metrics
@@ -65,7 +65,7 @@
                 <p class="text-gray-400 text-xs uppercase my-2">
                     Readings
                 </p>
-                <div class="bg-white border rounded-md border-gray-200 px-6 py-4">
+                <div class="card">
                     <p class="text-gray-400 text-xs uppercase my-2">
                         Top 5 {{ ucfirst($view) }}{{ $view === 'district' ? 's' : '' }} by Readings
                     </p>
@@ -148,7 +148,7 @@
                     Cases and Issues
                 </p>
                 <!-- Most Technical Issues -->
-                <div class="bg-white border rounded-md border-gray-200 px-6 py-4">
+                <div class="card">
                     <p class="text-gray-400 text-xs uppercase my-2">
                         Most Technical Issues
                     </p>
@@ -280,7 +280,7 @@
                 <!-- ------------------------------------- -->
                 <!-- Recent Uploads Table -->
                 <p class="text-gray-400 text-xs uppercase my-2">upload Activity</p>
-                <div class="bg-white border rounded-md border-gray-200 px-6 py-4">
+                <div class="card">
 
                   <!-- Upload activity -->
                     <div class="my-6">
@@ -306,28 +306,28 @@
                             </div>
                         @else
                             <div class="overflow-x-auto">
-                                <table class="min-w-full divide-y divide-gray-100">
-                                    <thead class="bg-gray-50">
-                                        <tr class="text-left text-xxs text-gray-500 uppercase tracking-wider">
-                                            <th class="px-6 py-3">Account Number</th>
-                                            <th class="px-6 py-3">{{ $view === 'district' ? 'District' : 'CSA' }}</th>
-                                            <th class="px-6 py-3">Synced At</th>
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Account Number</th>
+                                            <th>{{ $view === 'district' ? 'District' : 'CSA' }}</th>
+                                            <th>Synced At</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="bg-white divide-y divide-gray-100">
+                                    <tbody>
                                         @foreach($data['recentUploads'] as $upload)
-                                            <tr class="hover:bg-gray-50 transition">
-                                                <td class="px-6 py-4 text-xs text-gray-500 font-medium">
+                                            <tr>
+                                                <td class="font-medium">
                                                     {{ $upload['account_number'] ?? '-' }}
                                                 </td>
-                                                <td class="px-6 py-4 text-xs text-gray-500">
+                                                <td>
                                                     @if($view === 'district')
                                                         {{ $upload['district'] ?? 'Unknown' }}
                                                     @else
                                                         {{ $upload['csa_name'] ?? 'Unknown' }}
                                                     @endif
                                                 </td>
-                                                <td class="px-6 py-4 text-xs text-gray-500">
+                                                <td>
                                                     {{ $upload['synced_at'] ? \Carbon\Carbon::parse($upload['synced_at'])->format('Y-m-d H:i:s') : '-' }}
                                                 </td>
                                             </tr>

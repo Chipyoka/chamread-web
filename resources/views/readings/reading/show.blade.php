@@ -26,7 +26,7 @@
 
 
          <!-- reading Info Card -->
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
          <h3 class="text-gray-400 text-xs uppercase my-2">Reading Status</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               
@@ -60,7 +60,7 @@
         </div>
            @if($reading->flags->isNotEmpty())
             <!-- Flags -->
-            <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+            <div class="card space-y-4">
                 
                 <h3 class="text-gray-400 text-xs uppercase my-2">Flags</h3>
                 <div class="flex flex-wrap gap-6 p-2">
@@ -75,7 +75,7 @@
         @endif
 
          <!-- reading Info Card -->
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
          <h3 class="text-gray-400 text-xs uppercase my-2">Readings Information</h3>
          <div class="flex justify-start items-start gap-x-4">
             <div class="w-1/2">
@@ -144,7 +144,7 @@
      
 
         <!-- Customer Info Card -->
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             
             <div class="flex justify-between items-center">
                 <h3 class="text-gray-400 text-xs uppercase my-2">Customer Account Information</h3>

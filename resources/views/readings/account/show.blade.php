@@ -34,7 +34,7 @@
         </div>
 
         <!-- account Info Card -->
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             <div class="flex items-center justify-between mb-2
             
             ">
@@ -121,7 +121,7 @@
 
                @if($account->flags->isNotEmpty())
             <!-- Flags -->
-            <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+            <div class="card space-y-4">
                 
                 <h3 class="text-gray-400 text-xs uppercase my-2">Flags</h3>
                 <div class="flex flex-wrap gap-6 p-2">
@@ -137,7 +137,7 @@
 
        
         <!-- Consumption Trend chart -->
-        <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
+        <div class="card space-y-4">
             <h3 class="text-gray-400 text-xs uppercase my-2">Consumption Trend (Last 6 months)</h3>
             @if(count($chartData) > 0)
                <x-charts.consumption-trend :chartData="$chartData" />
@@ -150,30 +150,30 @@
         </div>
 
          <!-- Past readings -->
-        <div class="bg-white border border-gray-200 rounded-md p-6 space-y-4">
+        <div class="card space-y-4">
             <h3 class="text-gray-400 text-xs uppercase my-2">Readings History (Last 6 months)</h3>
 
             @if($readings->count() > 0)
-                <table class="min-w-full divide-y divide-gray-100">
-                    <thead class="bg-gray-50">
-                        <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="px-6 py-3">Zone</th>
-                            <th class="px-6 py-3">Billing Cycle</th>
-                            <th class="px-6 py-3">Prev Reading</th>
-                            <th class="px-6 py-3">Current Reading</th>
-                            <th class="px-6 py-3">Status</th>
-                            <th class="px-6 py-3">Reading Time</th>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Zone</th>
+                            <th>Billing Cycle</th>
+                            <th>Prev Reading</th>
+                            <th>Current Reading</th>
+                            <th>Status</th>
+                            <th>Reading Time</th>
                         </tr>
                     </thead>
 
-                    <tbody class="bg-white divide-y divide-gray-100">
+                    <tbody>
                         @foreach($readings as $reading)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->zone->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->billingCycle->name ?? '-' }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ number_format((float) ($reading->previous_reading ?: 0)) }}</td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ number_format((float) ($reading->current_reading ?: 0)) }}</td>
-                                   <td class="px-6 py-4 text-sm text-gray-500">
+                            <tr>
+                                <td>{{ $reading->zone->name ?? '-' }}</td>
+                                <td>{{ $reading->billingCycle->name ?? '-' }}</td>
+                                <td>{{ number_format((float) ($reading->previous_reading ?: 0)) }}</td>
+                                <td>{{ number_format((float) ($reading->current_reading ?: 0)) }}</td>
+                                   <td>
                                     <span class="
                                         px-2 py-1 text-xs rounded uppercase
                                         @if($reading->status === 'read')
@@ -185,7 +185,7 @@
                                         {{ $reading->status === 'read' ? 'Read' : 'Not read' }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-500">{{ $reading->reading_time->format('Y-m-d H:i:s') ?? '-' }}</td>
+                                <td>{{ $reading->reading_time->format('Y-m-d H:i:s') ?? '-' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
