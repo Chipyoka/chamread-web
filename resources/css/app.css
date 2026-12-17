@@ -5,6 +5,9 @@
 :root {
   --color-primary: #198bce;
   --color-secondary: #956142;
+  /* Same colours as RGB channels, for Tailwind's opacity modifiers. */
+  --color-primary-rgb: 25 139 206;
+  --color-secondary-rgb: 149 97 66;
 }
 
 body.main{
@@ -15,6 +18,102 @@ body.main{
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Dashboard buttons and links. Use these instead of one-off utility strings
+ * so every page looks the same; <x-button> and <x-micro-button> render them.
+ *
+ *   Page buttons   .btn + .btn-primary | .btn-outline | .btn-secondary
+ *                  | .btn-danger | .btn-success | .btn-warning, and .btn-sm
+ *                  for compact bars (filters).
+ *                  Primary is the main action of a page or form (one per
+ *                  area); outline is another action; secondary is Back,
+ *                  Cancel, Clear and Refresh.
+ *   Row actions    .btn-action + .btn-action-view | -edit | -delete
+ *                  | -success | -warning | -neutral, for actions in table
+ *                  rows and small cards.
+ *   Links          .link for a link inside text or a table cell.
+ */
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center px-3 py-2.5 rounded-md border border-transparent
+            text-xs font-medium whitespace-nowrap transition
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1
+            disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5;
+    }
+
+    .btn-primary {
+        @apply bg-primary text-white hover:bg-primary/90;
+    }
+
+    .btn-outline {
+        @apply bg-white border-primary text-primary hover:bg-primary/10;
+    }
+
+    .btn-secondary {
+        @apply bg-white border-gray-200 text-gray-600 hover:bg-gray-50;
+    }
+
+    .btn-danger {
+        @apply bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-400;
+    }
+
+    .btn-success {
+        @apply bg-green-600 text-white hover:bg-green-700 focus-visible:ring-green-400;
+    }
+
+    .btn-warning {
+        @apply bg-white border-amber-400 text-amber-600 hover:bg-amber-50 focus-visible:ring-amber-300;
+    }
+
+    .btn-action {
+        @apply inline-flex items-center gap-1 px-2 py-1.5 rounded border border-transparent
+            text-xs font-medium whitespace-nowrap transition
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40
+            disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .btn-action-view {
+        @apply bg-primary/10 text-primary hover:border-primary/30;
+    }
+
+    .btn-action-edit {
+        @apply bg-slate-100 text-slate-600 hover:border-slate-300;
+    }
+
+    .btn-action-delete {
+        @apply bg-red-50 text-red-600 hover:border-red-200;
+    }
+
+    .btn-action-success {
+        @apply bg-green-50 text-green-700 hover:border-green-200;
+    }
+
+    .btn-action-warning {
+        @apply bg-amber-50 text-amber-700 hover:border-amber-200;
+    }
+
+    .btn-action-neutral {
+        @apply bg-gray-100 text-gray-600 hover:border-gray-200;
+    }
+
+    /* Lucide swaps <i data-lucide> for <svg>, keeping the classes. */
+    .btn > svg, .btn > i {
+        @apply w-4 h-4 shrink-0;
+    }
+
+    .btn-action > svg, .btn-action > i {
+        @apply w-3.5 h-3.5 shrink-0;
+    }
+
+    .link {
+        @apply font-medium text-primary hover:underline underline-offset-2;
+    }
+}
 
 
 

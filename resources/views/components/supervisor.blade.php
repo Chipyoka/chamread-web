@@ -133,7 +133,7 @@
                                 <td class="px-6 py-4 text-xs text-gray-500">{{ $account->zone->name ?? "-" }}</td>
                                 <td class="px-6 py-4 text-xs text-gray-500">{{ $account->assignedCsa?->name ?? '-' }}</td>
                                 <td class="px-6 py-4 text-right text-xs space-x-2 flex items-center justify-end">
-                                    <x-micro-button href="{{ route('readings.accounts.show', $account) }}" color="blue" icon="eye" size="sm">
+                                    <x-micro-button variant="view" href="{{ route('readings.accounts.show', $account) }}" icon="eye">
                                         View
                                     </x-micro-button>
                                 </td>
@@ -222,10 +222,9 @@
 
                                     <!-- View (modal, no navigation) -->
                                     <x-micro-button
+                                        variant="view"
                                         type="button"
-                                        color="blue"
                                         icon="eye"
-                                        size="sm"
                                         x-on:click="selectView({{ \Illuminate\Support\Js::from($viewPayload) }}); $dispatch('open-modal', 'view-reading')"
                                     >
                                         View
@@ -241,10 +240,9 @@
                                     @endphp
                                     @if(!$reading->pendingReread)
                                         <x-micro-button
+                                            variant="warning"
                                             type="button"
-                                            color="amber"
                                             icon="notebook-pen"
-                                            size="sm"
                                             x-on:click="selectReading({{ \Illuminate\Support\Js::from($readingPayload) }}); $dispatch('open-modal', 're-read')"
                                         >
                                             Re-read
@@ -253,10 +251,9 @@
 
                                     @if($reading->pendingReread)
                                         <x-micro-button
+                                            variant="success"
                                             href="{{ route('readings.meter-readings.re-read.complete', $reading) }}"
-                                            color="green"
                                             icon="circle-check-big"
-                                            size="sm"
                                         >Mark Complete</x-micro-button>
                                     @endif
 
@@ -267,7 +264,7 @@
                                             @if($reading->verified_at)
                                                 <p class="text-xs italic text-green-400">Verified</p>
                                             @else
-                                                <x-micro-button type="submit" color="green" icon="shield-check" size="sm" >
+                                                <x-micro-button variant="success" type="submit" icon="shield-check" >
                                                     Verify
                                                 </x-micro-button>
                                             @endif
@@ -429,7 +426,7 @@
                 {{-- Submit --}}
                 <div class="pt-2 flex justify-end">
                     <button type="submit"
-                        class="w-fit rounded-sm bg-primary px-6 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                        class="btn btn-primary w-fit">
                         Save
                     </button>
                 </div>

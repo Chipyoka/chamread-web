@@ -80,22 +80,22 @@
                             </td>
                             <td class="px-4 py-3">
                                  <div class="flex items-center gap-3">
-                                        <button class="edit-row inline-flex items-center gap-1 text-gray-500 hover:text-gray-900 transition-colors text-xs font-medium">
+                                        <button class="edit-row btn-action btn-action-edit">
                                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                             Edit
                                         </button>
-                                        <button class="save-row hidden inline-flex items-center gap-1 text-green-600 hover:text-green-800 transition-colors text-xs font-medium">
+                                        <button class="save-row hidden btn-action btn-action-success">
                                             <i data-lucide="circle-check" class="w-3.5 h-3.5"></i>
                                             Save
                                         </button>
-                                        <button class="cancel-row hidden inline-flex items-center gap-1 text-gray-500 hover:text-gray-700 transition-colors text-xs font-medium">
+                                        <button class="cancel-row hidden btn-action btn-action-neutral">
                                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                             Cancel
                                         </button>
     
                                         <!-- Check if user is admin -->
                                         @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
-                                            <button class="delete-row inline-flex items-center gap-1 text-red-600 hover:text-red-800 transition-colors text-xs font-medium">
+                                            <button class="delete-row btn-action btn-action-delete">
                                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                                 Delete
                                             </button>
@@ -113,14 +113,14 @@
               <div class="mt-6 gap-4 flex justify-end">
                     <button
                         id="addNewRow"
-                        class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition"
+                        class="btn btn-primary"
                     >
                         <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
                         New Device
                     </button>
                     <button
                         id="saveAllChanges"
-                        class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition"
+                        class="btn btn-primary"
                     >
                         <i data-lucide="save" class="w-4 h-4 mr-2"></i>
                         Save All Changes
@@ -339,8 +339,8 @@
                     </td>
                     <td class="px-4 py-3">
                         <div class="flex items-center gap-2">
-                            <button class="save-new-row text-green-600 hover:text-green-800 transition-colors text-xs font-medium">Save</button>
-                            <button class="cancel-new-row text-gray-500 hover:text-gray-700 transition-colors text-xs font-medium">Cancel</button>
+                            <button class="save-new-row btn-action btn-action-success">Save</button>
+                            <button class="cancel-new-row btn-action btn-action-neutral">Cancel</button>
                         </div>
                     </td>
                 `;
@@ -385,9 +385,9 @@
                         selects.forEach(select => select.disabled = true);
 
                         row.querySelector('.save-new-row').outerHTML = `
-                            <button class="edit-row text-gray-500 hover:text-gray-900 transition-colors text-xs font-medium">Edit</button>`;
+                            <button class="edit-row btn-action btn-action-edit">Edit</button>`;
                         row.querySelector('.cancel-new-row').outerHTML = `
-                            <button class="delete-row text-red-600 hover:text-red-800 transition-colors text-xs font-medium">Delete</button>`;
+                            <button class="delete-row btn-action btn-action-delete">Delete</button>`;
 
                         notyf.success('Device created successfully!');
                     })

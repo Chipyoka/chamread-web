@@ -49,19 +49,19 @@
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex items-center gap-3">
-                                <button class="edit-flag inline-flex items-center gap-1 text-gray-500 hover:text-gray-900 transition-colors text-xs font-medium {{ $flag->is_system ? 'opacity-50 cursor-not-allowed' : '' }}" {{ $flag->is_system ? 'disabled' : '' }}>
+                                <button class="edit-flag btn-action btn-action-edit {{ $flag->is_system ? 'opacity-50 cursor-not-allowed' : '' }}" {{ $flag->is_system ? 'disabled' : '' }}>
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                     Edit
                                 </button>
-                                <button class="save-flag hidden inline-flex items-center gap-1 text-green-600 hover:text-green-800 transition-colors text-xs font-medium">
+                                <button class="save-flag hidden btn-action btn-action-success">
                                     <i data-lucide="circle-check" class="w-3.5 h-3.5"></i>
                                     Save
                                 </button>
-                                <button class="cancel-flag hidden inline-flex items-center gap-1 text-gray-500 hover:text-gray-700 transition-colors text-xs font-medium">
+                                <button class="cancel-flag hidden btn-action btn-action-neutral">
                                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                     Cancel
                                 </button>
-                                <button class="delete-flag inline-flex items-center gap-1 text-red-600 hover:text-red-800 transition-colors text-xs font-medium {{ $flag->is_system ? 'opacity-50 cursor-not-allowed' : '' }}" {{ $flag->is_system ? 'disabled' : '' }}>
+                                <button class="delete-flag btn-action btn-action-delete {{ $flag->is_system ? 'opacity-50 cursor-not-allowed' : '' }}" {{ $flag->is_system ? 'disabled' : '' }}>
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                     Delete
                                 </button>
@@ -298,11 +298,11 @@
                     </td>
                     <td class="px-4 py-3">
                         <div class="flex items-center gap-3">
-                            <button class="save-new-flag inline-flex items-center gap-1 text-green-600 hover:text-green-800 transition-colors text-xs font-medium">
+                            <button class="save-new-flag btn-action btn-action-success">
                                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
                                 Save
                             </button>
-                            <button class="cancel-new-flag inline-flex items-center gap-1 text-gray-500 hover:text-gray-700 transition-colors text-xs font-medium">
+                            <button class="cancel-new-flag btn-action btn-action-neutral">
                                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                 Cancel
                             </button>
@@ -345,12 +345,12 @@
                         selects.forEach(select => select.disabled = true);
 
                         row.querySelector('.save-new-flag').outerHTML = `
-                            <button class="edit-flag inline-flex items-center gap-1 text-gray-500 hover:text-gray-900 transition-colors text-xs font-medium">
+                            <button class="edit-flag btn-action btn-action-edit">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 Edit
                             </button>`;
                         row.querySelector('.cancel-new-flag').outerHTML = `
-                            <button class="delete-flag inline-flex items-center gap-1 text-red-600 hover:text-red-800 transition-colors text-xs font-medium">
+                            <button class="delete-flag btn-action btn-action-delete">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 Delete
                             </button>`;

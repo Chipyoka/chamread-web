@@ -95,11 +95,10 @@
                                     <!-- Actions -->
                                     <td class="px-6 py-3 text-right text-xs space-x-2 whitespace-nowrap">
                                         <x-micro-button
+                                            variant="view"
                                             type="button"
                                             x-on:click="selectView({{ \Illuminate\Support\Js::from($viewPayload) }}); $dispatch('open-modal', 'view-import')"
-                                            color="blue"
                                             icon="eye"
-                                            size="sm"
                                         >
                                             View
                                         </x-micro-button>

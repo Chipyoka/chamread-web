@@ -25,7 +25,7 @@
                 @if($issues->total() > 0)
                     <a
                         href="{{ route('readings.issues.export', request()->query()) }}"
-                        class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition"
+                        class="btn btn-primary"
                     >
                         <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                         Export Excel
@@ -35,7 +35,7 @@
                     </a>
                 @else
                     <span
-                        class="inline-flex items-center px-3 py-2.5 bg-gray-300 text-gray-500 text-xs font-medium rounded-md cursor-not-allowed opacity-60"
+                        class="btn btn-primary opacity-50 cursor-not-allowed"
                     >
                         <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                         Export Excel (0)
@@ -119,7 +119,7 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="text-xs bg-primary hover:opacity-95 text-white px-4 py-1.5 rounded-sm transition-colors">
+                <button type="submit" class="btn btn-primary btn-sm">
                     Filter
                 </button>
 
@@ -127,7 +127,7 @@
                 @if(request('search') || request('status') || request('zone') || request('from') || request('to'))
                     <a 
                         href="{{ route('readings.issues.index') }}"
-                        class="text-xs text-gray-400 hover:text-gray-500 transition-colors flex items-center space-x-1"
+                        class="btn btn-secondary btn-sm space-x-1"
                     >
                         <i data-lucide="x" class="w-3 h-3"></i>
                         <span>Clear Filters</span>
@@ -220,7 +220,7 @@
                                                 'issue_name' => $issue->issue ?? null,
                                                 'phone' => $issue->phone ?? null,
                                             ])))"
-                                            class="inline-flex items-center px-2.5 py-2 bg-blue-50 text-blue-600 text-xs rounded hover:bg-blue-100 transition-colors"
+                                            class="btn-action btn-action-view"
                                         >
                                             <i data-lucide="eye" class="w-3.5 h-3.5 mr-1"></i>
                                             View
@@ -250,7 +250,7 @@
                         @if(request('search') || request('status') || request('zone') || request('from') || request('to'))
                             <a 
                                 href="{{ route('readings.issues.index') }}"
-                                class="inline-flex items-center text-xs text-blue-500 hover:text-blue-700 transition-colors mt-2"
+                                class="link inline-flex items-center text-xs mt-2"
                             >
                                 <i data-lucide="x" class="w-3 h-3 mr-1"></i>
                                 Clear all filters
@@ -370,8 +370,7 @@
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="completed">
                                             <button type="submit" 
-                                                class="inline-flex items-center px-3 py-2 rounded-sm text-sm font-medium transition
-                                                bg-green-100 text-green-700 hover:bg-green-200">
+                                                class="btn btn-success">
                                                 Mark as Completed
                                             </button>
                                         </form>
@@ -388,8 +387,7 @@
                                              @method('PATCH')
                                             <input type="hidden" name="status" value="cancelled">
                                             <button type="submit" 
-                                                class="inline-flex items-center px-3 py-2 rounded-sm text-sm font-medium transition
-                                                bg-red-100 text-red-700 hover:bg-red-200">
+                                                class="btn btn-danger">
                                                 Cancel Issue
                                             </button>
                                         </form>
@@ -413,7 +411,7 @@
                             <!-- Close Modal Button -->
                             <button type="button" 
                                 x-on:click="$dispatch('close-modal', 'view-issue')"
-                                class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition">
+                                class="btn btn-secondary">
                                 Close
                             </button>
                         </div>

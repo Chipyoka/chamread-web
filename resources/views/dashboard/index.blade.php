@@ -117,7 +117,6 @@
                                  variant="edit"
                                  href="{{ route('management.cycles.index') }}"
                                  icon="edit"
-                                 size="sm"
                              >
                                  Update
                              </x-micro-button>
@@ -351,10 +350,9 @@
 
                                             <!-- View -->
                                             <x-micro-button
+                                                variant="view"
                                                 href="{{ route('readings.accounts.show', $account) }}"
-                                                color="blue"
                                                 icon="eye"
-                                                size="sm"
                                             >
                                                 View
                                             </x-micro-button>
@@ -435,10 +433,9 @@
                                       
                                             <!-- View -->
                                             <x-micro-button
+                                                variant="view"
                                                 href="{{ route('readings.meter-readings.show', $reading) }}"
-                                                color="blue"
                                                 icon="eye"
-                                                size="sm"
                                             >
                                                 View
                                             </x-micro-button>

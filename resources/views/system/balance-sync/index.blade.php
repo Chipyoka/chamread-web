@@ -8,8 +8,6 @@
       $autoIntervalHours BALANCE_SYNC_INTERVAL_HOURS
 --}}
 @php
-    $primaryButton = 'inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed';
-
     $progress = $activeRun && $activeRun->total_accounts
         ? round($activeRun->processed_count / $activeRun->total_accounts * 100, 1)
         : 0;
@@ -39,7 +37,7 @@
                       onsubmit="return confirm('{{ $activeRun ? 'Start the scheduled run now? It will run for 12 hours.' : 'Start checking all balances now? The run lasts up to 12 hours.' }}')">
                     @csrf
                     <button type="submit"
-                            class="inline-flex items-center px-3 py-2.5 border border-primary text-primary text-xs font-medium rounded-md hover:bg-primary/10 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="btn btn-outline"
                             @disabled($activeRun && $activeRun->status !== 'pending')
                             title="{{ $activeRun && $activeRun->status !== 'pending' ? 'A run is already in progress.' : 'Start within a minute and run for up to 12 hours.' }}">
                         <i data-lucide="play" class="w-4 h-4 mr-2"></i>
@@ -49,7 +47,7 @@
 
                 <form method="POST" action="{{ route('systems.balance-sync.trigger') }}" onsubmit="return confirm('Schedule a balance sync for the next 18:00 window?')">
                     @csrf
-                    <button type="submit" class="{{ $primaryButton }}" @disabled($activeRun) title="{{ $activeRun ? 'A run is already scheduled or in progress.' : '' }}">
+                    <button type="submit" class="btn btn-primary" @disabled($activeRun) title="{{ $activeRun ? 'A run is already scheduled or in progress.' : '' }}">
                         <i data-lucide="calendar-clock" class="w-4 h-4 mr-2"></i>
                         Schedule Sync
                     </button>
@@ -93,7 +91,7 @@
 
                     <div class="flex items-center gap-3">
                         <a href="{{ route('systems.balance-sync.index') }}"
-                           class="inline-flex items-center px-3 py-2.5 border border-gray-200 text-gray-500 text-xs font-medium rounded-md hover:bg-gray-50 transition"
+                           class="btn btn-secondary"
                            title="Reload to see the latest progress.">
                             <i data-lucide="refresh-cw" class="w-4 h-4 mr-2"></i>
                             Refresh
@@ -104,7 +102,7 @@
                                   onsubmit="return confirm('Pause run #{{ $activeRun->id }}? Requests to the balance API stop until you resume it.')">
                                 @csrf
                                 <button type="submit"
-                                        class="inline-flex items-center px-3 py-2.5 border border-amber-400 text-amber-600 text-xs font-medium rounded-md hover:bg-amber-50 transition"
+                                        class="btn btn-warning"
                                         title="Stop sending requests until you resume the run.">
                                     <i data-lucide="pause" class="w-4 h-4 mr-2"></i>
                                     Pause
@@ -115,7 +113,7 @@
                         @if(in_array($activeRun->status, \App\Models\BalanceSyncRun::PAUSED_STATUSES, true))
                             <form method="POST" action="{{ route('systems.balance-sync.resume', $activeRun) }}">
                                 @csrf
-                                <button type="submit" class="{{ $primaryButton }}"
+                                <button type="submit" class="btn btn-primary"
                                         title="{{ $activeRun->status === 'paused' ? 'Continue sending requests.' : 'Check the balance API now and resume if it answers.' }}">
                                     <i data-lucide="play" class="w-4 h-4 mr-2"></i>
                                     Resume Now
@@ -193,7 +191,7 @@
                             @endphp
                             <tr class="hover:bg-gray-50 transition text-xs text-gray-500 align-top">
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <a href="{{ route('systems.balance-sync.show', $run) }}" class="font-medium text-gray-600 hover:text-primary">#{{ $run->id }}</a>
+                                    <a href="{{ route('systems.balance-sync.show', $run) }}" class="link">#{{ $run->id }}</a>
                                     <p class="text-gray-400">by {{ $run->triggeredBy?->name ?? 'system' }}</p>
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
@@ -223,7 +221,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
-                                    <a href="{{ route('systems.balance-sync.show', $run) }}" class="text-primary hover:underline">View</a>
+                                    <a href="{{ route('systems.balance-sync.show', $run) }}" class="link">View</a>
                                 </td>
                             </tr>
                         @endforeach

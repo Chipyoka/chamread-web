@@ -57,32 +57,32 @@
 
             <div class="flex items-center space-x-2">
                 <div class="flex mr-4 px-2 space-x-2">
-                    <x-micro-button color="blue" icon="list-todo" size="md" href="{{ route('readings.csas.readings', $csa) }}">
+                    <x-button variant="outline" icon="list-todo" href="{{ route('readings.csas.readings', $csa) }}">
                         View Readings
-                    </x-micro-button>
+                    </x-button>
 
-                    <x-micro-button color="slate" icon="file-text" size="md" href="{{ route('readings.csas.accounts', $csa) }}">
+                    <x-button variant="outline" icon="file-text" href="{{ route('readings.csas.accounts', $csa) }}">
                         View Accounts
-                    </x-micro-button>
+                    </x-button>
 
-                    <x-micro-button color="purple" type="button" icon="map-pin" size="md" x-on:click="$dispatch('open-modal', 'assign-csa')">
+                    <x-button variant="outline" type="button" icon="map-pin" x-on:click="$dispatch('open-modal', 'assign-csa')">
                         Assign
-                    </x-micro-button>
+                    </x-button>
 
                     @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
                         <form action="{{ route('readings.csas.destroy', $csa) }}" method="POST" onsubmit="return confirm('Delete this CSA?')">
                             @csrf
                             @method('DELETE')
-                            <x-micro-button variant="delete" icon="trash" size="md" type="submit">
+                            <x-button variant="danger" icon="trash" type="submit">
                                 Delete
-                            </x-micro-button>
+                            </x-button>
                         </form>
                     @endif
                 </div>
 
-                <x-micro-button variant="edit" href="{{ route('readings.csas.index') }}" icon="arrow-left" size="md">
+                <x-button variant="secondary" href="{{ route('readings.csas.index') }}" icon="arrow-left">
                     Back to CSAs
-                </x-micro-button>
+                </x-button>
             </div>
         </div>
 
@@ -259,7 +259,7 @@
                 </div>
 
                 <div class="flex justify-end">
-                    <button type="submit" class="px-6 py-2 bg-primary text-white hover:bg-primary/90 transition">
+                    <button type="submit" class="btn btn-primary">
                         Assign
                     </button>
                 </div>

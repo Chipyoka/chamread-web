@@ -26,7 +26,7 @@
 
                         <a
                             href="{{ route('readings.accounts.export.excel', request()->query()) }}"
-                            class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition"
+                            class="btn btn-primary"
                         >
                             <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                             Export Excel
@@ -36,7 +36,7 @@
                         </a>
                         <button
                                 x-on:click="$dispatch('open-modal', 'export-more')"
-                                class="inline-flex items-center px-4 py-2.5 bg-slate-200 text-slate-600 text-sm font-medium rounded-md hover:bg-primary/90 transition"
+                                class="btn btn-secondary"
                             >
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 mr-2"></i>
                                 Options
@@ -44,7 +44,7 @@
                     </div>
                 @else
                     <span
-                        class="inline-flex items-center px-3 py-2.5 bg-gray-300 text-gray-500 text-xs font-medium rounded-md cursor-not-allowed opacity-60"
+                        class="btn btn-primary opacity-50 cursor-not-allowed"
                     >
                         <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                         Export Excel (0)
@@ -119,7 +119,7 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="text-xs bg-primary hover:opacity-95 text-white px-4 py-1.5 rounded-sm transition-colors">
+                <button type="submit" class="btn btn-primary btn-sm">
                     Filter
                 </button>
 
@@ -127,7 +127,7 @@
                 @if(request('zone') || request('search') || request('category'))
                     <a 
                         href="{{ route('readings.accounts.index') }}"
-                        class="text-xs text-gray-400 hover:text-gray-500 transition-colors flex items-center space-x-1"
+                        class="btn btn-secondary btn-sm space-x-1"
                     >
                         <i data-lucide="x" class="w-3 h-3"></i>
                         <span>Clear Filters</span>
@@ -204,10 +204,9 @@
                                     <td class="px-6 py-3 text-right text-xs space-x-2 whitespace-nowrap">
                                         <!-- View -->
                                         <x-micro-button
+                                            variant="view"
                                             href="{{ route('readings.accounts.show', $account) }}"
-                                            color="blue"
                                             icon="eye"
-                                            size="sm"
                                         >
                                             View Details
                                         </x-micro-button>
@@ -236,7 +235,7 @@
                         @if(request('zone') || request('search') || request('category'))
                             <a 
                                 href="{{ route('readings.accounts.index') }}"
-                                class="inline-flex items-center text-xs text-blue-500 hover:text-blue-700 transition-colors mt-2"
+                                class="link inline-flex items-center text-xs mt-2"
                             >
                                 <i data-lucide="x" class="w-3 h-3 mr-1"></i>
                                 Clear all filters
@@ -312,7 +311,7 @@
                     <div>
                         <button
                             type="submit"
-                            class="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary/90 transition"
+                            class="btn btn-primary"
                         >
                             Export Accounts
                         </button>

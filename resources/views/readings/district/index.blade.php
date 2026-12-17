@@ -42,7 +42,7 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="text-xs bg-primary hover:opacity-95 text-white px-4 py-1.5 rounded-sm transition-colors">
+                <button type="submit" class="btn btn-primary btn-sm">
                     Filter
                 </button>
 
@@ -50,7 +50,7 @@
                 @if(request('search'))
                     <a
                         href="{{ route('readings.districts.index') }}"
-                        class="text-xs text-gray-400 hover:text-gray-500 transition-colors flex items-center space-x-1"
+                        class="btn btn-secondary btn-sm space-x-1"
                     >
                         <i data-lucide="x" class="w-3 h-3"></i>
                         <span>Clear Filters</span>
@@ -151,10 +151,9 @@
                                     <!-- Actions -->
                                     <td class="px-6 py-3 text-right text-xs space-x-2 whitespace-nowrap">
                                         <x-micro-button
+                                            variant="view"
                                             href="{{ route('readings.districts.show', $district) }}"
-                                            color="blue"
                                             icon="eye"
-                                            size="sm"
                                         >
                                             View
                                         </x-micro-button>
@@ -183,7 +182,7 @@
                         @if(request('search'))
                             <a
                                 href="{{ route('readings.districts.index') }}"
-                                class="inline-flex items-center text-xs text-blue-500 hover:text-blue-700 transition-colors mt-2"
+                                class="link inline-flex items-center text-xs mt-2"
                             >
                                 <i data-lucide="x" class="w-3 h-3 mr-1"></i>
                                 Clear all filters

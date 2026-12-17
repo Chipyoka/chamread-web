@@ -9,7 +9,7 @@
             </div>
 
             <a href="{{ route('readings.csas.show', $csa) }}"
-               class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded hover:bg-gray-200 transition">
+               class="btn btn-secondary">
                 <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Back to Details
             </a>
         </div>
@@ -65,7 +65,7 @@
 
             <!-- Submit -->
             <div class="flex justify-end">
-                <button type="submit" class="px-6 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition">
+                <button type="submit" class="btn btn-primary">
                     Assign
                 </button>
             </div>

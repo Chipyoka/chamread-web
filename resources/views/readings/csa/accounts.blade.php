@@ -10,32 +10,29 @@
 
            <div class="flex items-center space-x-2">
            
-                 <x-micro-button
-                    color="purple"
+                 <x-button
+                    variant="outline"
                     href="{{ route('readings.csas.readings', $csa) }}"
                     icon="list-todo"
-                    size="md"
                 >
                     View Readings
-                </x-micro-button>
-                 <x-micro-button
-                    variant="view"
+                </x-button>
+                 <x-button
+                    variant="outline"
                     href="{{ route('readings.csas.show', $csa) }}"
                     icon="user"
-                    size="md"
                 >
                     View Profile
-                </x-micro-button>
+                </x-button>
 
                  <!-- back to list -->
-                <x-micro-button
-                    variant="edit"
+                <x-button
+                    variant="secondary"
                     href="{{ route('readings.csas.index') }}"
                     icon="arrow-left"
-                    size="md"
                 >
                     Back to list
-                </x-micro-button>
+                </x-button>
             </div>
         </div>
 
@@ -86,11 +83,10 @@
             </div>
             <div class="flex justify-end mt-4">
                 <x-micro-button
+                    variant="warning"
                     
                     href="{{ route('readings.csas.accounts.pending.download', $csa) }}"
                     icon="download"
-                    color="amber"
-                    size="sm"
                 >
                     Download Pending Accounts
                 </x-micro-button>
@@ -167,10 +163,9 @@
 
                                     <!-- View -->
                                     <x-micro-button
+                                        variant="view"
                                         href="{{ route('readings.accounts.show', $account) }}"
-                                        color="blue"
                                         icon="user"
-                                        size="sm"
                                     >
                                         Details
                                     </x-micro-button>

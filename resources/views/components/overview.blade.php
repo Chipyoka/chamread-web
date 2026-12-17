@@ -14,7 +14,6 @@
                             variant="edit"
                             href="{{ route('management.cycles.index') }}"
                             icon="edit"
-                            size="sm"
                         >
                             Update
                         </x-micro-button>

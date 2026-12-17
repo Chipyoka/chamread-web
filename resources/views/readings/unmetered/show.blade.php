@@ -13,14 +13,13 @@
             <div class="flex items-center space-x-2">
 
                  <!-- back to list -->
-                <x-micro-button
-                    variant="edit"
+                <x-button
+                    variant="secondary"
                     href="{{ route('readings.unmetered.index') }}"
                     icon="arrow-left"
-                    size="md"
                 >
                     Back to list
-                </x-micro-button>
+                </x-button>
             </div>
         </div>
 
@@ -72,7 +71,7 @@
                             @php
                                 $assignedCsa = $unmetered->csa;
                             @endphp
-                            <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="hover:underline">
+                            <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="link">
                                 {{ $unmetered->csa->name ?? 'Unknown' }}
                             </a>
                         </span>
@@ -94,7 +93,7 @@
         <div class="bg-white rounded-md p-6 space-y-4 border border-gray-200">
             <div class="flex justify-between items-center">
                 <h3 class="text-gray-400 text-xs uppercase my-2">Customer Account Information</h3>
-                <a href="{{ route('readings.accounts.show', $unmetered->account) }}" class="text-primary text-sm hover:underline">View Account</a>
+                <a href="{{ route('readings.accounts.show', $unmetered->account) }}" class="link text-sm">View Account</a>
 
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">

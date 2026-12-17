@@ -13,14 +13,13 @@
                         </p>
                     @endif
                 </div>
-                <x-micro-button
-                        variant="edit"
+                <x-button
+                        variant="secondary"
                         href="{{ route('dashboard.dashboard.index') }}"
                         icon="arrow-left"
-                        size="md"
                     >
                         Back to home
-                    </x-micro-button>
+                    </x-button>
             </div>
 
             {{--  Layout --}}

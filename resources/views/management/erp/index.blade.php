@@ -90,7 +90,7 @@
                         type="button"
                         x-data
                         x-on:click="$dispatch('open-modal', 'see-ref')"
-                        class="font-medium hover:underline text-primary"
+                        class="link"
                     >See Reference</button>
                 </p>
             </div>
@@ -104,7 +104,7 @@
                     type="button"
                     x-data
                     x-on:click="$dispatch('open-modal', 'upload-file')"
-                    class="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary/90 transition"
+                    class="btn btn-primary"
                 >
                     <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                     Import file
@@ -166,7 +166,7 @@
                         type="button"
                         x-show="pollingStopped"
                         x-on:click="retry()"
-                        class="font-medium underline hover:no-underline"
+                        class="link"
                     >Retry</button>
                 </div>
 
@@ -174,7 +174,7 @@
                     <button
                         type="button"
                         x-on:click="window.location.reload()"
-                        class="inline-flex items-center text-xs font-medium text-primary hover:underline"
+                        class="link inline-flex items-center text-xs"
                     >
                         <i data-lucide="refresh-cw" class="w-3 h-3 mr-1.5"></i>
                         Refresh to view the import summary
@@ -245,7 +245,7 @@
                     <i data-lucide="info" class="mr-2 w-3 h-3"></i>
                     <p class="text-xxs">Contact IT for any failed import before retries.</p>
                 </div>
-                <a href="{{ route('management.erp.imports') }}" class="mt-4 text-primary hover:opacity-90 text-sm flex items-center">
+                <a href="{{ route('management.erp.imports') }}" class="link mt-4 text-sm flex items-center">
                     View all imports
                     <i data-lucide="arrow-right" class="ml-1 w-5 h-5"></i>
                 </a>
@@ -289,7 +289,7 @@
                                 <td class="px-4 py-2.5 text-right">
                                     <a
                                         href="{{ route('management.monthly-template.export', $cycle) }}"
-                                        class="inline-flex items-center text-xs bg-primary text-blue-50 font-medium p-2 rounded-md hover:bg-primary/90 transition whitespace-nowrap"
+                                        class="btn-action btn-action-view"
                                     >
                                         <i data-lucide="download" class="w-4 h-4 mr-2"></i>
                                         Export Readings
@@ -418,7 +418,7 @@
                     <button
                         type="submit"
                         x-bind:disabled="submitting"
-                        class="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary/90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                        class="btn btn-primary"
                     >
                         <span x-text="submitting ? 'Uploading...' : 'Start Import'">Start Import</span>
                     </button>

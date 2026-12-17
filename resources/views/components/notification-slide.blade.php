@@ -104,7 +104,7 @@
         {{-- Footer --}}
         @if(count($notifications) > 0)
             <div class="sticky bottom-0 bg-white border-t border-gray-200 px-6 py-4">
-                <button class="w-full text-center text-sm text-primary hover:text-primary/80 font-medium transition-colors duration-200">
+                <button class="link w-full text-center text-sm">
                     Mark all as read
                 </button>
             </div>

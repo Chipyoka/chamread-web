@@ -35,7 +35,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('systems.balance-sync.index') }}" class="inline-flex items-center px-3 py-2.5 border border-gray-200 text-gray-500 text-xs font-medium rounded-md hover:bg-gray-50 transition">
+            <a href="{{ route('systems.balance-sync.index') }}" class="btn btn-secondary">
                 <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
                 Back to runs
             </a>
@@ -112,7 +112,7 @@
                 </div>
 
                 <a href="{{ route('systems.balance-sync.export', [$run, 'status' => $activeStatus, 'search' => request('search')]) }}"
-                   class="inline-flex items-center px-3 py-1.5 border border-gray-200 text-gray-500 text-xs font-medium rounded-sm hover:bg-gray-50 transition">
+                   class="btn btn-secondary btn-sm">
                     <i data-lucide="download" class="w-3.5 h-3.5 mr-1.5"></i>
                     Export CSV
                 </a>

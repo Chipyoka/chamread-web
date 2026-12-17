@@ -15,7 +15,6 @@
 --}}
 @php
     $inputClasses = 'text-xs border-gray-200 focus:ring-primary focus:border-primary text-gray-500 bg-gray-50 px-3 py-1.5 rounded-sm';
-    $primaryButton = 'inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition disabled:opacity-50 disabled:cursor-not-allowed';
 @endphp
 
 <x-app-layout>
@@ -44,7 +43,7 @@
                 <p class="text-xs text-gray-500">Carry each CSA's zone from the previous billing cycle into a new one.</p>
             </div>
 
-            <a href="{{ route('readings.csas.index') }}" class="inline-flex items-center px-3 py-2.5 border border-gray-200 text-gray-500 text-xs font-medium rounded-md hover:bg-gray-50 transition">
+            <a href="{{ route('readings.csas.index') }}" class="btn btn-secondary">
                 <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
                 Back to CSAs
             </a>
@@ -66,7 +65,7 @@
                         </select>
                     </div>
 
-                    <button type="submit" class="{{ $primaryButton }}" :disabled="running">
+                    <button type="submit" class="btn btn-primary" :disabled="running">
                         <i data-lucide="search" class="w-4 h-4 mr-2"></i>
                         Load CSAs
                     </button>
@@ -164,7 +163,7 @@
                                         x-show="row.state !== 'created'"
                                         @click="remove(row)"
                                         :disabled="running"
-                                        class="text-red-500 hover:underline disabled:opacity-50"
+                                        class="btn-action btn-action-delete"
                                     >Remove</button>
                                 </td>
                             </tr>
@@ -178,7 +177,7 @@
                     <p x-show="!running && total > 0 && pendingRows.length === 0" class="text-xs text-green-600">
                         All assignments have been created.
                     </p>
-                    <button type="button" class="{{ $primaryButton }}" @click="generate()" :disabled="running || pendingRows.length === 0">
+                    <button type="button" class="btn btn-primary" @click="generate()" :disabled="running || pendingRows.length === 0">
                         <span x-text="failedCount > 0 && !running ? 'Retry Failed' : 'Generate Assignments'"></span>
                     </button>
                 </div>
@@ -208,7 +207,7 @@
                                 </td>
                                 <td class="px-6 py-3 text-xs text-gray-500">{{ $csa['reason'] }}</td>
                                 <td class="px-6 py-3 text-xs text-right">
-                                    <a href="{{ route('readings.csas.show', $csa['id']) }}" target="_blank" class="text-primary hover:underline">Assign</a>
+                                    <a href="{{ route('readings.csas.show', $csa['id']) }}" target="_blank" class="link">Assign</a>
                                 </td>
                             </tr>
                         @endforeach
@@ -221,8 +220,8 @@
                                 </td>
                                 <td class="px-6 py-3 text-xs text-gray-500">Removed from bulk assignment</td>
                                 <td class="px-6 py-3 text-xs text-right space-x-3">
-                                    <button type="button" @click="restore(row)" :disabled="running" class="text-gray-500 hover:underline disabled:opacity-50">Add back</button>
-                                    <a :href="profileUrl.replace('__ID__', row.id)" target="_blank" class="text-primary hover:underline">Assign</a>
+                                    <button type="button" @click="restore(row)" :disabled="running" class="btn-action btn-action-neutral">Add back</button>
+                                    <a :href="profileUrl.replace('__ID__', row.id)" target="_blank" class="link">Assign</a>
                                 </td>
                             </tr>
                         </template>

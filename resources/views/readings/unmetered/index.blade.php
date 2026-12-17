@@ -29,7 +29,7 @@
                 @if($r > 0)
                     <a
                         href="{{ route('readings.meter-readings.export.excel', request()->query()) }}"
-                        class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition"
+                        class="btn btn-primary"
                     >
                         <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                         Export Excel
@@ -39,7 +39,7 @@
                     </a>
                 @else
                     <span
-                        class="inline-flex items-center px-3 py-2.5 bg-gray-300 text-gray-500 text-xs font-medium rounded-md cursor-not-allowed opacity-60"
+                        class="btn btn-primary opacity-50 cursor-not-allowed"
                     >
                         <i data-lucide="file-up" class="w-4 h-4 mr-2"></i>
                         Export Excel (0)
@@ -119,7 +119,7 @@
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="text-xs bg-primary hover:opacity-95 text-white px-4 py-1.5 rounded-sm transition-colors">
+                <button type="submit" class="btn btn-primary btn-sm">
                     Filter
                 </button>
 
@@ -127,7 +127,7 @@
                 @if(request('duration') || request('search') || request('zone') || request('district'))
                     <a 
                         href="{{ route('readings.meter-readings.index') }}"
-                        class="text-xs text-gray-400 hover:text-gray-500 transition-colors flex items-center space-x-1"
+                        class="btn btn-secondary btn-sm space-x-1"
                     >
                         <i data-lucide="x" class="w-3 h-3"></i>
                         <span>Clear Filters</span>
@@ -199,10 +199,9 @@
 
                                         <!-- View -->
                                         <x-micro-button
+                                            variant="view"
                                             href="{{ route('readings.unmetered.show', $reading) }}"
-                                            color="blue"
                                             icon="eye"
-                                            size="sm"
                                         >
                                             View
                                         </x-micro-button>
@@ -232,7 +231,7 @@
                         @if(request('duration') || request('search') || request('zone') || request('district'))
                             <a 
                                 href="{{ route('readings.unmetered.index') }}"
-                                class="inline-flex items-center text-xs text-primary transition-colors mt-2"
+                                class="link inline-flex items-center text-xs mt-2"
                             >
                                 <i data-lucide="x" class="w-3 h-3 mr-1"></i>
                                 Clear all filters

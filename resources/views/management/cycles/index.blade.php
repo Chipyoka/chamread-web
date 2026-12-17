@@ -24,7 +24,7 @@
                 <button
                     type="button"
                     x-on:click="$dispatch('open-modal', 'create-cycle')"
-                    class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary/90 transition"
+                    class="btn btn-primary"
                 >
                     <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
                     New Cycle
@@ -101,10 +101,7 @@
                                             @method('PATCH')
                                             <button type="submit" 
                                                     @disabled($billingCycle->status === 'closed')
-                                                    class="disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center px-2.5 py-1.5 rounded-sm text-xs font-medium transition
-                                                    {{ !$billingCycle->can_download 
-                                                        ? 'bg-green-100 text-green-700 hover:bg-green-200' 
-                                                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200' }}">
+                                                    class="btn-action {{ ! $billingCycle->can_download ? 'btn-action-success' : 'btn-action-neutral' }}">
                                                 <i data-lucide="download" class="w-3.5 h-3.5 mr-1"></i>
                                                 {{ !$billingCycle->can_download ? 'Allow download' : 'Disable download' }}
                                             </button>
@@ -117,10 +114,7 @@
                                             @method('PATCH')
                                             <button type="submit" 
                                                     @disabled($billingCycle->status === 'closed')
-                                                    class="disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center px-2.5 py-1.5 rounded-sm text-xs font-medium transition
-                                                    {{ !$billingCycle->can_upload 
-                                                        ? 'bg-blue-100 text-blue-700 hover:bg-blue-200' 
-                                                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200' }}">
+                                                    class="btn-action {{ ! $billingCycle->can_upload ? 'btn-action-view' : 'btn-action-neutral' }}">
                                                 <i data-lucide="upload" class="w-3.5 h-3.5 mr-1"></i>
                                                 {{ !$billingCycle->can_upload ? 'Allow upload' : 'Disable upload' }}
                                             </button>
@@ -131,8 +125,7 @@
                                          x-on:click="$dispatch('open-modal', 'edit-cycle'); selectCycle(@js(array_merge($billingCycle->toArray(), [
                                                 'end_date' => $billingCycle->end_date->format('Y-m-d'),
                                          ])))"
-                                                class="inline-flex items-center px-2.5 py-1.5 rounded-sm text-xs font-medium transition
-                                                bg-gray-200/80 text-gray-700 hover:bg-gray-200">
+                                                class="btn-action btn-action-edit">
                                             <i data-lucide="edit" class="w-3.5 h-3.5 mr-1"></i>
                                             Edit
                                         </button>
@@ -244,7 +237,7 @@
                             {{-- Submit --}}
                             <div class="pt-2 flex justify-end">
                                 <button type="submit"
-                                    class="w-fit rounded-sm bg-primary px-6 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                                    class="btn btn-primary w-fit">
                                     Save Cycle
                                 </button>
                             </div>
@@ -305,7 +298,7 @@
                         <button type="submit"
                             x-bind:disabled="!!editEndDateError"
                             x-bind:class="editEndDateError ? 'opacity-50 cursor-not-allowed' : ''"
-                            class="w-fit rounded-sm bg-primary px-6 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                            class="btn btn-primary w-fit">
                             Save Changes
                         </button>
                     </div>

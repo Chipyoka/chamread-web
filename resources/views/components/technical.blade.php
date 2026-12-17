@@ -178,10 +178,9 @@
 
                                 <!-- View -->
                                 <x-micro-button
+                                    variant="view"
                                     href="{{ route('readings.meter-readings.show', $reading) }}"
-                                    color="blue"
                                     icon="eye"
-                                    size="sm"
                                 >
                                     View
                                 </x-micro-button>
@@ -191,10 +190,9 @@
                                     <p class="text-xxs bg-green-50 py-1.5 px-2 rounded text-green-500">Resolved</p>
                                 @else
                                     <x-micro-button
+                                        variant="warning"
                                         href="{{ route('readings.meter-readings.resolve', $reading) }}"
-                                        color="amber"
                                         icon="circle-check-big"
-                                        size="sm"
                                     >Resolve</x-micro-button>
                                 @endif
 

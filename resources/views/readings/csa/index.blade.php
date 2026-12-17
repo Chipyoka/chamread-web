@@ -29,7 +29,7 @@
         <div class="flex items-center gap-2">
         <a
             href="{{ route('readings.csas.bulk-assign.index') }}"
-            class="inline-flex items-center px-3 py-2.5 border border-primary text-primary text-xs font-medium rounded-md hover:bg-primary/10 transition"
+            class="btn btn-outline"
         >
             <i data-lucide="layers" class="w-4 h-4 mr-2"></i>
             Bulk Assign
@@ -40,7 +40,7 @@
             <button
                 type="button"
                 x-on:click="$dispatch('open-modal','create-csa')"
-                class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-xs font-medium rounded-md hover:bg-primary/90 transition"
+                class="btn btn-primary"
             >
 
                 <i data-lucide="plus" class="w-4 h-4 mr-2"></i>
@@ -144,7 +144,7 @@
                 
 
                 <!-- Submit Button -->
-                <button type="submit" class="text-xs bg-primary hover:opacity-95 text-white px-4 py-1.5 rounded-sm transition-colors">
+                <button type="submit" class="btn btn-primary btn-sm">
                     Filter
                 </button>
 
@@ -152,7 +152,7 @@
                 @if(request('zone') || request('search') || request('category'))
                     <a 
                         href="{{ route('readings.csas.index') }}"
-                        class="text-xs text-gray-400 hover:text-gray-500 transition-colors flex items-center space-x-1"
+                        class="btn btn-secondary btn-sm space-x-1"
                     >
                         <i data-lucide="x" class="w-3 h-3"></i>
                         <span>Clear Filters</span>
@@ -309,14 +309,11 @@
                         <!-- Edit -->
 
                         <x-micro-button
+                            variant="edit"
 
                             type="button"
 
-                            color="gray"
-
                             icon="edit"
-
-                            size="sm"
 
                             data-csa="{{ $csa->toJson() }}"
 
@@ -338,14 +335,11 @@
                             <!-- Profile -->
 
                             <x-micro-button
+                                variant="view"
 
                                 href="{{ route('readings.csas.show',$csa) }}"
 
-                                color="blue"
-
                                 icon="user"
-
-                                size="sm"
 
                             >
 
@@ -362,14 +356,11 @@
                             <!-- Readings -->
 
                             <x-micro-button
+                                variant="view"
 
                                 href="{{ route('readings.csas.readings',$csa) }}"
 
-                                color="purple"
-
                                 icon="list-todo"
-
-                                size="sm"
 
                             >
 
@@ -386,14 +377,11 @@
                             <!-- Accounts -->
 
                             <x-micro-button
+                                variant="view"
 
                                 href="{{ route('readings.csas.accounts',$csa) }}"
 
-                                color="slate"
-
                                 icon="file-text"
-
-                                size="sm"
 
                             >
 
@@ -614,7 +602,7 @@ class="block w-full px-3 py-2 border bg-gray-100 text-gray-700 cursor-not-allowe
 <button
 type="button"
 x-on:click="copyCreatePassword($event)"
-class="px-3 py-2 text-gray-500"
+class="btn btn-secondary"
 >
 
 <i data-lucide="copy" class="w-5 h-5"></i>
@@ -661,7 +649,7 @@ x-model="createPassword"
 
 type="submit"
 
-class="bg-primary text-white px-6 py-2 rounded"
+class="btn btn-primary"
 
 >
 
@@ -929,7 +917,7 @@ type="button"
 
 x-on:click="copyEditPassword($event)"
 
-class="px-3 py-2 text-gray-500 rounded hover:bg-gray-100"
+class="btn btn-secondary"
 
 >
 
@@ -983,7 +971,7 @@ x-model="editPassword"
 
 type="submit"
 
-class="bg-primary text-white px-6 py-2 rounded"
+class="btn btn-primary"
 
 >
 

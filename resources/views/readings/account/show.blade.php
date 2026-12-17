@@ -13,25 +13,23 @@
            
             
                  <!-- export account -->
-                <x-micro-button
-                    color="purple"
+                <x-button
+                    variant="outline"
                     href="{{ route('readings.accounts.export', $account) }}"
                     icon="upload"
-                    size="md"
                 >
                     Export
-                </x-micro-button>
+                </x-button>
 
 
                  <!-- back to list -->
-                <x-micro-button
-                    variant="edit"
+                <x-button
+                    variant="secondary"
                     href="{{ route('readings.accounts.index') }}"
                     icon="arrow-left"
-                    size="md"
                 >
                     Back to accounts
-                </x-micro-button>
+                </x-button>
             </div>
         </div>
 
@@ -49,7 +47,7 @@
                 </h2>
                 <h2 class="text-lg font-medium text-gray-500">Assigned to <span class="text-secondary">
                     @if($assignedCsa)
-                        <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="hover:underline">{{ $assignedCsa->name }}</a>
+                        <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="link">{{ $assignedCsa->name }}</a>
                     @else
                         <span class="text-gray-400">no CSA yet</span>
                     @endif

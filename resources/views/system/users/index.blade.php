@@ -24,7 +24,7 @@
                 <button
                     type="button"
                     x-on:click="$dispatch('open-modal', 'create-user')"
-                    class="inline-flex items-center px-3 py-2.5 bg-primary text-white text-sm font-medium rounded-md hover:bg-primary/90 transition"
+                    class="btn btn-primary"
                 >
                     <i data-lucide="user-plus" class="w-4 h-4 mr-2"></i>
                     Add User
@@ -83,13 +83,13 @@
 
                 <!-- Actions -->
                 <div class="flex items-center space-x-2">
-                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-sm hover:bg-primary/90 transition">
+                    <button type="submit" class="btn btn-primary">
                         <i data-lucide="filter" class="w-4 h-4 mr-2"></i>
                         Apply Filters
                     </button>
                     
                     @if(request()->hasAny(['search', 'role', 'status']))
-                        <a href="{{ route('systems.users.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-sm hover:bg-gray-200 transition">
+                        <a href="{{ route('systems.users.index') }}" class="btn btn-secondary">
                             <i data-lucide="x" class="w-4 h-4 mr-2"></i>
                             Clear
                         </a>
@@ -141,7 +141,7 @@
 
                                     <!-- Email -->
                                     <td class="px-6 py-4 ">
-                                        <a href="mailto:{{ $user->email }}" class="text-xs text-primary hover:underline">
+                                        <a href="mailto:{{ $user->email }}" class="link text-xs">
                                             {{ $user->email }}
                                         </a>
                                         @if($user->email_verified_at)
@@ -203,8 +203,7 @@
                                                     'device_name' => $user->device ? $user->device->name : null,
                                                     'district' => $user->district ? $user->district->name : null,
                                                 ])))"
-                                                class="inline-flex items-center px-2.5 py-1.5 rounded-sm text-xs font-medium transition
-                                                bg-blue-50 text-blue-600 hover:bg-blue-100">
+                                                class="btn-action btn-action-view">
                                                 <i data-lucide="eye" class="w-3.5 h-3.5 mr-1"></i>
                                                 View
                                             </button>
@@ -216,8 +215,7 @@
                                                         'created_at' => $user->created_at->format('Y-m-d H:i:s'),
                                                         'updated_at' => $user->updated_at->format('Y-m-d H:i:s'),
                                                     ])))"
-                                                    class="inline-flex items-center px-2.5 py-1.5 rounded-sm text-xs font-medium transition
-                                                    bg-gray-200/60 text-gray-700 hover:bg-gray-200">
+                                                    class="btn-action btn-action-edit">
                                                     <i data-lucide="edit" class="w-3.5 h-3.5 mr-1"></i>
                                                     Edit
                                                 </button>
@@ -445,11 +443,11 @@
                         <div class="pt-2 flex justify-end space-x-3">
                             <button type="button" 
                                 x-on:click="$dispatch('close-modal', 'create-user')"
-                                class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition">
+                                class="btn btn-secondary">
                                 Cancel
                             </button>
                             <button type="submit"
-                                class="px-6 py-2 bg-primary text-white text-sm font-medium rounded-sm systems.users hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                                class="btn btn-primary">
                                 <i data-lucide="user-plus" class="w-4 h-4 inline mr-2"></i>
                                 Create User
                             </button>
@@ -587,10 +585,10 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" 
-                                                class="inline-flex items-center px-3 py-2 rounded-sm text-sm font-medium transition"
+                                                class="btn"
                                                 :class="viewUser.status === 'ACTIVE' 
-                                                    ? 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200' 
-                                                    : 'bg-green-100 text-green-700 hover:bg-green-200'">
+                                                    ? 'btn-warning'
+                                                    : 'btn-success'">
                                                 <span x-text="viewUser.status === 'ACTIVE' ? 'Suspend User' : 'Activate User'"></span>
                                             </button>
                                         </form>
@@ -607,8 +605,7 @@
                                 @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
                                     <button type="button" 
                                         x-on:click="$dispatch('close-modal', 'view-user'); $dispatch('open-modal', 'edit-user'); selectUserForEdit(viewUser)"
-                                        class="inline-flex items-center px-3 py-2 rounded-sm text-sm font-medium transition
-                                        bg-gray-200/80 text-gray-700 hover:bg-gray-200">
+                                        class="btn btn-secondary">
                                         Edit User
                                     </button>
                                 @endif
@@ -618,8 +615,7 @@
                             @if(in_array(Auth::user()->role, ['ADMIN', 'IT']))
                                 <button type="button"
                                     x-on:click="$dispatch('close-modal', 'view-user'); $dispatch('open-modal', 'delete-user'); selectUserForDelete(viewUser)"
-                                    class="inline-flex items-center px-3 py-2 rounded-sm text-sm font-medium transition
-                                    bg-red-50 text-red-600 hover:bg-red-100">
+                                    class="btn btn-danger">
                                     Delete User
                                 </button>
                             @endif
@@ -774,11 +770,11 @@
                     <div class="pt-2 flex justify-end space-x-3">
                         <button type="button" 
                             x-on:click="$dispatch('close-modal', 'edit-user')"
-                            class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition">
+                            class="btn btn-secondary">
                             Cancel
                         </button>
                         <button type="submit"
-                            class="px-6 py-2 bg-primary text-white text-sm font-medium rounded-sm systems.users hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                            class="btn btn-primary">
                             <i data-lucide="save" class="w-4 h-4 inline mr-2"></i>
                             Save Changes
                         </button>
@@ -810,11 +806,11 @@
                             <div class="flex justify-end space-x-3">
                                 <button type="button" 
                                     x-on:click="$dispatch('close-modal', 'delete-user')"
-                                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-sm hover:bg-gray-200 transition">
+                                    class="btn btn-secondary">
                                     Cancel
                                 </button>
                                 <button type="submit"
-                                    class="px-6 py-2 bg-red-600 text-white text-sm font-medium rounded-sm systems.users hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                                    class="btn btn-danger">
                                     <i data-lucide="trash-2" class="w-4 h-4 inline mr-2"></i>
                                     Delete User
                                 </button>

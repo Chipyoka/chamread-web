@@ -15,8 +15,9 @@ export default {
                 sans: ['Poppins', ...defaultTheme.fontFamily.sans],
             },
              colors: {
-                primary: 'var(--color-primary)',
-                secondary: 'var(--color-secondary)',
+                // RGB channels so opacity modifiers (bg-primary/10, hover:bg-primary/90) work.
+                primary: 'rgb(var(--color-primary-rgb) / <alpha-value>)',
+                secondary: 'rgb(var(--color-secondary-rgb) / <alpha-value>)',
             },
         },
     },

@@ -25,22 +25,20 @@
                 <div class="flex items-center space-x-2">
                    
 
-                    <x-micro-button
-                        variant="edit"
+                    <x-button
+                        variant="outline"
                         icon="sliders-horizontal"
-                        size="md"
                         x-on:click="$dispatch('open-modal', 'export-district')"
                     >
                         Export Options
-                    </x-micro-button>
-                    <x-micro-button
-                        variant="edit"
+                    </x-button>
+                    <x-button
+                        variant="secondary"
                         icon="arrow-left"
-                        size="md"
                         href="{{ route('readings.districts.index') }}"
                     >
                         Back to Districts
-                    </x-micro-button>
+                    </x-button>
                 </div>
             </div>
 

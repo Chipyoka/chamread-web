@@ -10,33 +10,30 @@
 
             <div class="flex items-center space-x-2">
            
-                 <x-micro-button
-                    color="slate"
+                 <x-button
+                    variant="outline"
                     href="{{ route('readings.csas.accounts', $csa) }}"
                     icon="file-text"
-                    size="md"
                 >
                     View Accounts
-                </x-micro-button>
+                </x-button>
 
-                 <x-micro-button
-                    variant="view"
+                 <x-button
+                    variant="outline"
                     href="{{ route('readings.csas.show', $csa) }}"
                     icon="user"
-                    size="md"
                 >
                     View Profile
-                </x-micro-button>
+                </x-button>
 
                  <!-- back to list -->
-                <x-micro-button
-                    variant="edit"
+                <x-button
+                    variant="secondary"
                     href="{{ route('readings.csas.index') }}"
                     icon="arrow-left"
-                    size="md"
                 >
                     Back to list
-                </x-micro-button>
+                </x-button>
             </div>
         </div>
 

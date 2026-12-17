@@ -12,14 +12,13 @@
 
             <div class="flex items-center space-x-2">
                  <!-- back to list -->
-                <x-micro-button
-                    variant="edit"
+                <x-button
+                    variant="secondary"
                     href="{{ route('readings.meter-readings.index') }}"
                     icon="arrow-left"
-                    size="md"
                 >
                     Back to readings
-                </x-micro-button>
+                </x-button>
             </div>
         </div>
 
@@ -50,7 +49,7 @@
                             @php
                                 $assignedCsa = $reading->csa;
                             @endphp
-                            <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="hover:underline">
+                            <a href="{{ route('readings.csas.show', $assignedCsa) }}" class="link">
                                 {{ $reading->csa->name ?? 'Unknown' }}
                             </a>
                         </span>
@@ -149,7 +148,7 @@
             
             <div class="flex justify-between items-center">
                 <h3 class="text-gray-400 text-xs uppercase my-2">Customer Account Information</h3>
-                <a href="{{ route('readings.accounts.show', $reading->account) }}" class="text-primary text-sm hover:underline">View Account</a>
+                <a href="{{ route('readings.accounts.show', $reading->account) }}" class="link text-sm">View Account</a>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="px-2 py-1.5 bg-gray-50 rounded-sm">
